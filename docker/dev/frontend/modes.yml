@@ -1,0 +1,28 @@
+services:
+  backend:
+    env_file:
+      - path: .env.frontend.local
+        required: false
+    depends_on: !override
+      - db
+      - cache
+      - hocuspocus
+  frontend:
+    profiles:
+      - frontend-dev
+    restart: unless-stopped
+    command:
+      - node
+      - --max_old_space_size=2560
+      - ./node_modules/@angular/cli/bin/ng
+      - serve
+      - --host
+      - 0.0.0.0
+      - --prebundle=false
+      - --build-target=OpenProject:build:development,low-memory
+    environment:
+      NG_BUILD_MAX_WORKERS: "1"
+      NG_BUILD_PARALLEL_TS: "0"
+      GOMAXPROCS: "2"
+      GOMEMLIMIT: "512MiB"
+      GOGC: "50"

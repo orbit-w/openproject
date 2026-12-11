@@ -103,6 +103,9 @@
               ],
               "define": { "process.env.NODE_ENV": "'production'" }
             },
+            "low-memory": {
+              "sourceMap": false
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

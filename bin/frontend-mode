@@ -1,0 +1,305 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$project_dir"
+
+mode_file=".env.frontend.local"
+proxy_url="${OPENPROJECT_FRONTEND_URL:-http://localhost:4200}"
+backend_url="${OPENPROJECT_BACKEND_URL:-http://localhost:3000}"
+restore_frontend=false
+stop_frontend_on_error=false
+restore_mode=false
+mode_backup=""
+mode_existed=false
+
+compose() {
+  bin/compose -f docker/dev/frontend/modes.yml "$@"
+}
+
+running() {
+  [[ -n "$(compose ps --status running -q "$1")" ]]
+}
+
+cleanup() {
+  result=$?
+  set +e
+  if (( result != 0 )); then
+    if "$restore_mode"; then
+      if "$mode_existed"; then
+        cp "$mode_backup" "$mode_file"
+      else
+        rm -f "$mode_file"
+      fi
+      compose up -d --no-deps backend
+    fi
+    if "$restore_frontend"; then
+      compose up -d frontend
+      printf '%s\n' '已重新启动原有前端服务；可用 bin/compose logs frontend 查看编译进度。' >&2
+    fi
+    if "$stop_frontend_on_error"; then
+      compose stop frontend
+    fi
+  fi
+  [[ -z "$mode_backup" ]] || rm -f "$mode_backup"
+  exit "$result"
+}
+trap cleanup EXIT
+
+backup_mode() {
+  mode_backup="$(mktemp)"
+  if [[ -f "$mode_file" ]]; then
+    mode_existed=true
+    cp "$mode_file" "$mode_backup"
+  fi
+  restore_mode=true
+}
+
+write_proxy() {
+  local replacement
+  replacement="$(mktemp "${mode_file}.XXXXXX")"
+  if [[ -f "$mode_file" ]]; then
+    awk -v value="$1" '
+      /^OPENPROJECT_CLI_PROXY=/ { if (!seen++) print "OPENPROJECT_CLI_PROXY=" value; next }
+      { print }
+      END { if (!seen) print "OPENPROJECT_CLI_PROXY=" value }
+    ' "$mode_file" > "$replacement"
+  else
+    printf 'OPENPROJECT_CLI_PROXY=%s\n' "$1" > "$replacement"
+  fi
+  mv "$replacement" "$mode_file"
+}
+
+check_assets() {
+  local asset
+  for asset in main.js polyfills.js styles.css spot.css blocknote.css openapi-explorer.js; do
+    if [[ ! -s "public/assets/frontend/$asset" ]]; then
+      printf '缺少预编译资源 %s；请先运行 bin/frontend-mode build。\n' "$asset" >&2
+      return 1
+    fi
+  done
+  if [[ ! -s config/frontend_assets.manifest.json ]]; then
+    printf '%s\n' '缺少前端资源清单；请先运行 bin/frontend-mode build。' >&2
+    return 1
+  fi
+}
+
+wait_for_frontend() {
+  local asset remaining request_timeout deadline
+  deadline=$((SECONDS + 180))
+  for asset in styles.css main.js; do
+    while true; do
+      remaining=$((deadline - SECONDS))
+      if (( remaining <= 0 )); then
+        printf '%s\n' '等待前端资源超过 180 秒；原模式未切换。请检查 bin/compose logs frontend。' >&2
+        return 1
+      fi
+      request_timeout=15
+      (( remaining >= 15 )) || request_timeout="$remaining"
+      if curl --noproxy '*' --fail --silent --head --output /dev/null \
+        --connect-timeout 1 --max-time "$request_timeout" "$proxy_url/assets/frontend/$asset"; then
+        break
+      fi
+      sleep 1
+    done
+  done
+}
+
+wait_for_backend() {
+  local remaining request_timeout deadline response
+  deadline=$((SECONDS + 180))
+  while true; do
+    remaining=$((deadline - SECONDS))
+    if (( remaining <= 0 )); then
+      printf '%s\n' '等待后端页面超过 180 秒；请检查 bin/compose logs backend。' >&2
+      return 1
+    fi
+    request_timeout=10
+    (( remaining >= 10 )) || request_timeout="$remaining"
+    response="$(curl --noproxy '*' --silent --output /dev/null --write-out '%{http_code}' \
+      --connect-timeout 1 --max-time "$request_timeout" "${backend_url%/}/login" || true)"
+    if [[ "$response" == 200 ]]; then
+      return 0
+    fi
+    sleep 1
+  done
+}
+
+verify_backend_mode() {
+  compose exec -T backend ruby -e '
+    expected = ARGV.fetch(0)
+    unless ENV["OPENPROJECT_CLI_PROXY"] == expected
+      warn "后端资源代理配置未生效，请检查 Compose environment 是否覆盖了 .env.frontend.local。"
+      exit 1
+    end
+    if !expected.empty? && !ENV.fetch("OPENPROJECT_DISABLE_DEV_ASSET_PROXY", "").match?(/\A[[:space:]]*\z/)
+      warn "OPENPROJECT_DISABLE_DEV_ASSET_PROXY 禁用了实时编译资源代理，请先移除该设置。"
+      exit 1
+    end
+  ' "$1"
+}
+
+build_assets() {
+  if ! running backend; then
+    printf '%s\n' '请先运行 bin/compose -f docker/dev/frontend/modes.yml up -d backend worker，再构建前端资源。' >&2
+    return 1
+  fi
+  if running frontend; then
+    restore_frontend=true
+    compose stop frontend
+  fi
+
+  compose exec -T backend bundle exec rails openproject:plugins:register_frontend assets:export_locales
+  compose exec -T \
+    -e NG_BUILD_MAX_WORKERS=1 -e NG_BUILD_PARALLEL_TS=0 \
+    -e GOMAXPROCS=2 -e GOMEMLIMIT=512MiB -e GOGC=50 \
+    backend bash -s <<'BUILD'
+set -euo pipefail
+cd /home/dev/openproject
+(
+  cd frontend
+  node --max_old_space_size=2560 ./node_modules/@angular/cli/bin/ng build \
+    --configuration development,low-memory --output-hashing=none \
+    --output-path ../tmp/frontend-precompiled --stats-json
+)
+
+output=tmp/frontend-precompiled/browser
+[[ -f "$output/main.js" ]] || output=tmp/frontend-precompiled
+for asset in main.js polyfills.js styles.css spot.css blocknote.css openapi-explorer.js; do
+  [[ -s "$output/$asset" ]] || { printf '构建输出缺少 %s\n' "$asset" >&2; exit 1; }
+done
+
+mkdir -p public/assets
+next_assets="$(mktemp -d public/assets/.frontend-next.XXXXXX)"
+previous_assets="$(mktemp -d public/assets/.frontend-previous.XXXXXX)"
+rmdir "$previous_assets"
+manifest_backup="$(mktemp config/.frontend-manifest.XXXXXX)"
+manifest_next="$(mktemp config/.frontend-manifest.XXXXXX)"
+had_manifest=false
+had_assets=false
+swapped=false
+if [[ -f config/frontend_assets.manifest.json ]]; then
+  had_manifest=true
+  cp config/frontend_assets.manifest.json "$manifest_backup"
+fi
+
+finish() {
+  result=$?
+  set +e
+  rollback_ok=true
+  if (( result != 0 )) && "$swapped"; then
+    if rm -rf public/assets/frontend; then
+      if "$had_assets"; then
+        mv "$previous_assets" public/assets/frontend || rollback_ok=false
+      fi
+    else
+      rollback_ok=false
+    fi
+    if "$had_manifest"; then
+      cp "$manifest_backup" config/frontend_assets.manifest.json || rollback_ok=false
+    else
+      rm -f config/frontend_assets.manifest.json || rollback_ok=false
+    fi
+  fi
+  rm -rf "$next_assets"
+  rm -f "$manifest_next"
+  if "$rollback_ok"; then
+    rm -rf "$previous_assets"
+    rm -f "$manifest_backup"
+  else
+    printf '%s\n' '自动回滚未完成，请保留以下备份并手动恢复：' >&2
+    [[ ! -e "$previous_assets" ]] || printf '资源备份：%s\n' "$previous_assets" >&2
+    printf '资源清单备份：%s\n' "$manifest_backup" >&2
+  fi
+  exit "$result"
+}
+trap finish EXIT
+
+cp -a "$output/." "$next_assets/"
+rm -f "$next_assets/stats.json"
+printf '{}\n' > "$manifest_next"
+if [[ -e public/assets/frontend ]]; then
+  mv public/assets/frontend "$previous_assets"
+  had_assets=true
+fi
+swapped=true
+mv "$next_assets" public/assets/frontend
+mv "$manifest_next" config/frontend_assets.manifest.json
+printf '%s\n' '预编译资源与资源清单已更新。'
+BUILD
+
+  compose restart backend
+  wait_for_backend
+  if "$restore_frontend"; then
+    compose up -d frontend
+    wait_for_frontend
+    restore_frontend=false
+  fi
+  printf '%s\n' '构建完成，当前模式保持不变。切换到预编译模式：bin/frontend-mode static'
+}
+
+case "${1:-help}" in
+  static)
+    check_assets
+    if running frontend; then
+      restore_frontend=true
+    fi
+    backup_mode
+    write_proxy ''
+    compose up -d --no-deps backend
+    wait_for_backend
+    verify_backend_mode ''
+    compose stop frontend
+    restore_mode=false
+    restore_frontend=false
+    printf '已切换为 Rails 开发模式＋预编译前端。访问 %s。\n' "$backend_url"
+    ;;
+  live)
+    if ! running frontend; then
+      stop_frontend_on_error=true
+    fi
+    compose up -d frontend
+    wait_for_frontend
+    backup_mode
+    write_proxy "$proxy_url"
+    compose up -d --no-deps backend
+    wait_for_backend
+    verify_backend_mode "$proxy_url"
+    restore_mode=false
+    stop_frontend_on_error=false
+    printf '已切换为实时编译。访问 %s，前端修改将自动编译。\n' "$backend_url"
+    ;;
+  build)
+    build_assets
+    ;;
+  status)
+    if [[ -f "$mode_file" ]]; then
+      awk -F= '/^OPENPROJECT_CLI_PROXY=/ { print ($2 == "" ? "配置模式：预编译前端" : "配置模式：实时编译（" substr($0, index($0, "=") + 1) "）") }' "$mode_file"
+    else
+      printf '%s\n' '尚未配置 .env.frontend.local。'
+    fi
+    compose ps -a backend frontend
+    ;;
+  help|-h|--help)
+    cat <<'USAGE'
+用法：bin/frontend-mode <static|live|build|status>
+
+  static  使用已有预编译资源，停止前端实时编译服务
+  live    启动实时编译，资源就绪后切换后端资源地址
+  build   一次性重新编译前端，保留当前模式并重启后端
+  status  查看已配置模式和相关容器状态
+
+首次使用 static 前请先执行 build。两种模式的 Rails 均为 development。
+脚本自动加载 docker/dev/frontend/modes.yml，并保留本地端口等覆盖配置。
+首次启动：bin/compose -f docker/dev/frontend/modes.yml up -d backend worker
+后台 worker 不受模式切换影响。
+如使用其他前端地址，可通过 OPENPROJECT_FRONTEND_URL 指定（默认 http://localhost:4200）。
+如使用其他后端地址，可通过 OPENPROJECT_BACKEND_URL 指定（默认 http://localhost:3000）。
+USAGE
+    ;;
+  *)
+    printf '未知命令：%s；请运行 bin/frontend-mode help。\n' "$1" >&2
+    exit 2
+    ;;
+esac
