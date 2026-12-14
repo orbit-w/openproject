@@ -217,9 +217,6 @@ gem "dry-validation"
 # ActiveRecord extension which adds typecasting to store accessors
 gem "store_attribute", "~> 2.2"
 
-# Appsignal integration
-gem "appsignal", "~> 5.0", require: false
-
 # Yabeda integration
 gem "yabeda-activerecord"
 gem "yabeda-prometheus-mmap", require: false

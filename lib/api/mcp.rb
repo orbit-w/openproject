@@ -29,8 +29,6 @@
 
 module API
   class Mcp < ::API::RootAPI
-    include ::API::AppsignalAPI
-
     default_format :json
 
     error_representer ::API::Mcp::ErrorRepresenter, "application/json; charset=utf-8"

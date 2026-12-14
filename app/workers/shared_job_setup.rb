@@ -36,7 +36,6 @@
 #   - before each job execution:
 #     - reloads the mailer settings
 #     - resets the request store
-#     - tags the request for AppSignal
 module SharedJobSetup
   extend ActiveSupport::Concern
 
@@ -49,10 +48,9 @@ module SharedJobSetup
   end
 
   # Prepare the job execution by cleaning the request store, reloading the
-  # mailer settings and tagging the request
+  # mailer settings
   def prepare_job_context
     with_clean_request_store do
-      ::OpenProject::Appsignal.tag_request
       reload_mailer_settings!
 
       yield

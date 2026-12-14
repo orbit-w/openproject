@@ -142,7 +142,6 @@ For reference, here is an overview of the latest stable version's environment va
 | `OPENPROJECT_APIV3__MAX__PAGE__SIZE` | `1000` | Maximum API page size |
 | `OPENPROJECT_APIV3__WRITE__READONLY__ATTRIBUTES` | `false` | Allow overriding readonly attributes (e.g. createdAt, updatedAt, author) during the creation of resources via the REST API |
 | `OPENPROJECT_APP__TITLE` | `"OpenProject"` | Application title |
-| `OPENPROJECT_APPSIGNAL__FRONTEND__KEY` | `nil` | Appsignal API key for JavaScript error reporting |
 | `OPENPROJECT_ATTACHMENT__DEFAULT__CHARSET` | `"utf-8"` | Fallback charset used when serving text attachments whose encoding was not detected on upload |
 | `OPENPROJECT_ATTACHMENT__MAX__SIZE` | `5120` | Attachment max. size |
 | `OPENPROJECT_ATTACHMENT__WHITELIST` | `[]` | Attachment upload whitelist |

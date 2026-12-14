@@ -56,11 +56,6 @@ module Interceptors
         "openproject.mail.recipient_count" => recipient_count,
         "openproject.mail.daily_limit" => OpenProject::TokenBucketBasedRateLimiter::EmailLimitPerDay.limit
       )
-
-      OpenProject::Appsignal.increment_counter(
-        "outbound_mail.messages_dropped",
-        1
-      )
     end
   end
 end

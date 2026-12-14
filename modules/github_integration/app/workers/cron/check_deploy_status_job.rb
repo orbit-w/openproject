@@ -204,7 +204,6 @@ module Cron
       elsif res.status == 404
         OpenProject.logger.error "#{error_prefix}: not found"
       elsif res.status == 401
-        # raise so we notice this in AppSignal and can fix it
         raise DeployCheckAccessTokenExpired, "response: #{res.body}"
       elsif res.status != 200
         OpenProject.logger.error "#{error_prefix}: #{res.body}"

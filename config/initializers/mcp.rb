@@ -38,7 +38,6 @@ MCP.configure do |config|
                end
 
     Rails.logger.error message
-    OpenProject::Appsignal.trace_exception(exception, server_context) if OpenProject::Appsignal.enabled?
     OpenProject::OpenTelemetry.trace_exception(exception, server_context) if OpenProject::OpenTelemetry.enabled?
   end
 end

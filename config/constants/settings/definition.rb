@@ -1241,12 +1241,6 @@ module Settings
         writable: false,
         default: "/usr/sbin/sendmail"
       },
-      # Allow separate error reporting for frontend errors
-      appsignal_frontend_key: {
-        format: :string,
-        default: nil,
-        description: "Appsignal API key for JavaScript error reporting"
-      },
       session_cookie_name: {
         description: "Set session cookie name",
         default: "_open_project_session"

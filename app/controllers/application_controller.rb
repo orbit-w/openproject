@@ -196,7 +196,6 @@ class ApplicationController < ActionController::Base
 
   def tag_request
     context = { controller: self, request: }
-    ::OpenProject::Appsignal.tag_request(context)
     ::OpenProject::OpenTelemetry.tag_request(context)
   end
 

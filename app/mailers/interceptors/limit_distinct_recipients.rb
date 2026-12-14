@@ -69,12 +69,6 @@ module Interceptors
         "openproject.mail.dropped_count" => dropped.size,
         "openproject.mail.limit" => OpenProject::MailRecipientLimit.limit
       )
-
-      OpenProject::Appsignal.increment_counter(
-        "outbound_mail.recipients_dropped",
-        dropped.size,
-        field: field.to_s
-      )
     end
   end
 end

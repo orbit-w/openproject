@@ -2,7 +2,6 @@
 <meta name="viewport" content="width=device-width">
 <%= output_title_and_meta_tags %>
 <%= canonical_link_tag(work_package: @work_package, project: @project) %>
-<%= appsignal_frontend_tag %>
 
 <% relative_url_root = OpenProject::Configuration["rails_relative_url_root"] || "" %>
 <meta name="app_title" content="<%= page_title(*html_title_parts) %>">

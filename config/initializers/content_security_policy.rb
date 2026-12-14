@@ -75,10 +75,6 @@ Rails.application.config.after_initialize do
       media_src << "#{enterprise_video.scheme}://#{enterprise_video.host}"
       media_src.uniq!
 
-      if OpenProject::Configuration.appsignal_frontend_key
-        connect_src += ["https://appsignal-endpoint.net"]
-      end
-
       # Add proxy configuration for Angular CLI to csp
       if FrontendAssetHelper.assets_proxied?
         proxied = ["ws://#{Setting.host_name}", "http://#{Setting.host_name}",

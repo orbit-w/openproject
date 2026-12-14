@@ -35,7 +35,6 @@ require "open_project/patches"
 require "open_project/mime_type"
 require "open_project/oauth2"
 require "open_project/custom_styles/design"
-require "open_project/httpx_appsignal"
 require "open_project/httpx_ssrf_custom_error_message"
 require "redmine/plugin"
 
@@ -44,7 +43,7 @@ require "csv"
 module OpenProject
   ##
   # Shortcut to the OpenProject log delegator, which extends
-  # default Rails error handling with other error handlers such as appsignal.
+  # default Rails error handling with registered error handlers.
   def self.logger
     ::OpenProject::Logging::LogDelegator
   end
@@ -61,23 +60,21 @@ module OpenProject
   end
 
   private_class_method def self.httpx_session
-    session = HTTPX
-                .with(headers: { "User-Agent" => "OpenProject #{OpenProject::VERSION.to_semver} HTTPX Client" })
-                .plugin(:auth)
-                .plugin(:webdav)
-                .plugin(:ssrf_filter, safe_private_ranges: OpenProject::Configuration.ssrf_protection_ip_allowlist)
-                .plugin(HttpxSsrfCustomErrorMessage)
-                .with(
-                  timeout: {
-                    connect_timeout: OpenProject::Configuration.httpx_connect_timeout,
-                    operation_timeout: OpenProject::Configuration.httpx_operation_timeout,
-                    request_timeout: OpenProject::Configuration.httpx_request_timeout,
-                    write_timeout: OpenProject::Configuration.httpx_write_timeout,
-                    read_timeout: OpenProject::Configuration.httpx_read_timeout,
-                    keep_alive_timeout: OpenProject::Configuration.httpx_keep_alive_timeout
-                  }
-                )
-
-    OpenProject::Appsignal.enabled? ? session.plugin(HttpxAppsignal) : session
+    HTTPX
+      .with(headers: { "User-Agent" => "OpenProject #{OpenProject::VERSION.to_semver} HTTPX Client" })
+      .plugin(:auth)
+      .plugin(:webdav)
+      .plugin(:ssrf_filter, safe_private_ranges: OpenProject::Configuration.ssrf_protection_ip_allowlist)
+      .plugin(HttpxSsrfCustomErrorMessage)
+      .with(
+        timeout: {
+          connect_timeout: OpenProject::Configuration.httpx_connect_timeout,
+          operation_timeout: OpenProject::Configuration.httpx_operation_timeout,
+          request_timeout: OpenProject::Configuration.httpx_request_timeout,
+          write_timeout: OpenProject::Configuration.httpx_write_timeout,
+          read_timeout: OpenProject::Configuration.httpx_read_timeout,
+          keep_alive_timeout: OpenProject::Configuration.httpx_keep_alive_timeout
+        }
+      )
   end
 end

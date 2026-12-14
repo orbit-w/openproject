@@ -34,6 +34,5 @@ Rails.application.configure do
   config.view_component.generate.preview = true
   config.view_component.generate.preview_path = Rails.root.join("spec/components/previews").to_s
 
-  # Enable instrumentation (e.g., for AppSignal)
   config.view_component.instrumentation_enabled = true
 end

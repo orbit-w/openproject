@@ -82,7 +82,6 @@ RSpec.describe Interceptors::LimitDistinctRecipients do
         intercept!
         allow(OpenProject.logger).to receive(:warn)
         allow(OpenProject::OpenTelemetry).to receive(:add_event)
-        allow(OpenProject::Appsignal).to receive(:increment_counter)
 
         described_class.delivering_email(
           Mail.new(from: "noreply@example.net", to: ["two@example.com"], subject: "Other", body: "Hi")
@@ -107,14 +106,6 @@ RSpec.describe Interceptors::LimitDistinctRecipients do
             "openproject.mail.dropped_count" => 1,
             "openproject.mail.limit" => 1
           )
-        )
-      end
-
-      it "increments the Appsignal counter" do
-        expect(OpenProject::Appsignal).to have_received(:increment_counter).with(
-          "outbound_mail.recipients_dropped",
-          1,
-          field: "to"
         )
       end
     end
