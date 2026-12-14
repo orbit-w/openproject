@@ -656,6 +656,56 @@ RSpec.describe Import::JiraClient do
         .to raise_error(Timeout::Error)
     end
 
+    same_origins = ["https://jira.example.com", "https://JIRA.example.com:443"]
+    other_origins = ["https://cdn.example.com", "http://jira.example.com", "https://jira.example.com:8443",
+                     "https://jira.example.com.other.example"]
+
+    %w[bearer basic].each do |authentication|
+      context "with #{authentication} authentication" do
+        let(:auth_method) { authentication }
+        let(:basic_auth_username) { "test-user" }
+        let(:basic_auth_password) { "test-password" }
+        let(:authorization) do
+          authentication == "bearer" ? "Bearer test-token" : "Basic #{Base64.strict_encode64('test-user:test-password')}"
+        end
+
+        same_origins.each do |origin|
+          context "with the same origin #{origin}" do
+            let(:content_url) { "#{origin}/secure/attachment/10100/screenshot.png" }
+
+            it "authenticates the download" do
+              client.download_attachment(content_url, "screenshot.png") { |file| expect(file.read).to eq("file content") }
+
+              expect(WebMock).to have_requested(:get, content_url).with(headers: { "Authorization" => authorization })
+            end
+          end
+        end
+
+        other_origins.each do |origin|
+          context "with a different origin #{origin}" do
+            let(:content_url) { "#{origin}/secure/attachment/10100/screenshot.png" }
+
+            it "downloads the file without forwarding Jira credentials" do
+              client.download_attachment(content_url, "screenshot.png") { |file| expect(file.read).to eq("file content") }
+
+              expect(WebMock).to(have_requested(:get, content_url).with do |request|
+                request.headers["Accept"] == "application/json" && !request.headers.key?("Authorization")
+              end)
+            end
+          end
+        end
+      end
+    end
+
+    it "does not follow redirects" do
+      redirected_url = "https://cdn.example.com/screenshot.png"
+      stub_request(:get, content_url).to_return(status: 302, headers: { "Location" => redirected_url })
+
+      expect { client.download_attachment(content_url, "screenshot.png") { nil } }
+        .to raise_error(Import::JiraClient::Error)
+      expect(WebMock).not_to have_requested(:get, redirected_url)
+    end
+
     context "when the download fails" do
       subject(:download) { client.download_attachment(content_url, "screenshot.png") { nil } }
 

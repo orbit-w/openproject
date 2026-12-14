@@ -447,7 +447,10 @@ module Import
     end
 
     def write_attachment(content_url, tempfile)
-      OpenProject::SsrfProtection.get(content_url, headers: @headers, http_options: HTTP_OPTIONS, max_redirects: 0) do |response|
+      OpenProject::SsrfProtection.get(content_url,
+                                      headers: attachment_headers(content_url),
+                                      http_options: HTTP_OPTIONS,
+                                      max_redirects: 0) do |response|
         case response
         when Net::HTTPSuccess
           response.read_body do |chunk|
@@ -463,6 +466,20 @@ module Import
       end
     rescue *CONNECTION_ERRORS => e
       raise connection_error(e)
+    end
+
+    def attachment_headers(content_url)
+      origin = http_origin(content_url)
+      origin && origin == http_origin(@url) ? @headers : @headers.except("Authorization")
+    end
+
+    def http_origin(url)
+      uri = URI.parse(url)
+      return unless uri.is_a?(URI::HTTP) && uri.hostname
+
+      [uri.scheme, uri.hostname.downcase, uri.port]
+    rescue URI::InvalidURIError
+      nil
     end
 
     def paged_custom_field_options(custom_field_id, scope, options, total)
