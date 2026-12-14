@@ -131,14 +131,15 @@ fi
 
 #SSL/TLS CERTS AVAILABLE
 if [ "$ownwebserver" != "${ownwebserver#[Nn]}" ]; then
-  echo Search for SSL certificate $ssl_certificate
-  find $ssl_certificate
-  echo Search for SSL key $ssl_key
-  find $ssl_key
-  openssl x509 -in $ssl_certificate -noout -text
-  openssl rsa -in $ssl_key -noout -text
-  openssl x509 -noout -modulus -in $ssl_certificate | openssl md5
-  openssl rsa -noout -modulus -in $ssl_key | openssl md5
+  echo "Search for SSL certificate $ssl_certificate"
+  find "$ssl_certificate"
+  echo "Search for SSL key $ssl_key"
+  find "$ssl_key"
+  openssl x509 -in "$ssl_certificate" -noout -text
+  echo "Certificate public key SHA-256 fingerprint:"
+  openssl x509 -in "$ssl_certificate" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256
+  echo "Private key's public key SHA-256 fingerprint (should match the certificate):"
+  openssl pkey -in "$ssl_key" -pubout -outform DER | openssl dgst -sha256
 fi
 echo
 echo

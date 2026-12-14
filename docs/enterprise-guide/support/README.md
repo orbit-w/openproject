@@ -79,14 +79,14 @@ Our Premium and Corporate Enterprise on-premises support plans include installat
 
 > [!IMPORTANT]
 >
-> Please run [our script](./script/op-support-data.sh) and send us the complete terminal output prior to the on-premise installation.
+> Please run [our script](./script/op-support-data.sh) prior to the on-premise installation. Review the output before sharing it with support: it can contain internal hostnames, addresses, usernames, and configuration details. Remove sensitive information and never send private keys, passwords, or access tokens.
 
 The script should run once on the OpenProject on-premises host with or without OpenProject installed
  It will ask you some questions that are needed to be answered interactively.
  Please copy the script to the host (either copy/paste to a new file in  your host systems editor or by copying the script e.g. via scp).
  Do not forget to make it executable and then you could run the data collector.
- Also please do not forget to log your complete terminal output.
- Please attach the log file of the terminal output to an email reply in your ticket at [support@openproject.com](mailto:support@openproject.com)
+ Save the terminal output locally and review and redact it before sharing.
+ Please attach only the reviewed log file to an email reply in your ticket at [support@openproject.com](mailto:support@openproject.com).
 
 ```shell
 sudo chmod +x op-support-data.sh
