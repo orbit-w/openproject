@@ -359,7 +359,7 @@ group :development, :test do
   gem "vernier", require: false
 
   # Output a stack trace anytime, useful when a process is stuck
-  gem "rbtrace"
+  gem "rbtrace", require: false
 
   # REPL with debug commands, Debug changed to byebug due to the issue below
   # https://github.com/puma/puma/issues/2835#issuecomment-2302133927

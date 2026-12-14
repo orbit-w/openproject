@@ -39,6 +39,17 @@ RSpec.describe "Enterprise Edition token domain",
     login_as(current_user)
   end
 
+  describe "GET /admin/enterprise_tokens" do
+    it "offers token entry without loading Chargebee" do
+      get "/admin/enterprise_tokens"
+
+      expect(response).to have_http_status(:ok)
+      expect(body).to have_link(href: new_enterprise_token_path)
+      expect(body).to have_no_css("script[src*='chargebee.com']", visible: :all)
+      expect(body).to have_no_css("[data-cb-site]", visible: :all)
+    end
+  end
+
   shared_context "when uploading a token" do
     before do
       post "/admin/enterprise_tokens",
