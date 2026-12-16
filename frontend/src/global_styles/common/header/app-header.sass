@@ -1,6 +1,6 @@
 .op-app-header
   display: grid
-  grid-template-columns: minmax(0, 1fr) auto 1fr
+  grid-template-columns: 1fr minmax(0, auto) 1fr
   grid-template-rows: auto
   grid-template-areas: "start center end"
   background-color: var(--header-bg-color)
@@ -14,6 +14,11 @@
   width: 100vw
 
   --focus-outlineColor: var(--header-item-font-color)
+  --header-control-bg: color-mix(in srgb, var(--header-item-font-color) 10%, transparent)
+  --header-control-hover-bg: color-mix(in srgb, var(--header-item-font-color) 16%, transparent)
+  --header-control-border: color-mix(in srgb, var(--header-item-font-color) 25%, transparent)
+  --header-control-radius: 8px
+  --header-control-height: 36px
 
   .Overlay,
   .ng-dropdown-panel
@@ -21,6 +26,7 @@
 
   @media screen and (max-width: $breakpoint-md)
     grid-template-columns: minmax(0, auto) 1fr auto
+    --header-control-height: 44px
 
     .op-app-header--start
       min-width: 0
@@ -40,6 +46,7 @@
       padding-left: 6px
     .op-app-header--end
       padding-right: 6px
+      gap: 0
 
   @at-root .zen-mode &
     display: none
@@ -53,26 +60,41 @@
   &--start
     grid-area: start
     justify-content: flex-start
-    padding-left: 4px
+    padding-left: 12px
 
   &--center
     grid-area: center
     justify-content: center
+    min-width: 0
 
   &--center_mobile-end
     @media screen and (max-width: $breakpoint-md)
+      min-width: min-content
       justify-content: flex-end
 
   &--end
     grid-area: end
     justify-content: flex-end
-    padding-right: 14px
+    padding-right: 16px
+    gap: 4px
 
-    .op-app-menu--item
-      padding: 0 var(--controlStack-large-gap-spacious)
+    > .op-app-header--primer-button .op-top-menu-user-avatar
+      --avatar-border-color: var(--header-control-border)
 
-  &--avatar
-    border: 1px solid var(--header-item-font-color)
+  &--environment
+    align-self: center
+    padding: 0 6px
+    border: 1px solid var(--header-control-border)
+    border-radius: var(--borderRadius-small)
+    background: var(--header-control-bg)
+    color: var(--header-item-font-color)
+    font-size: var(--text-body-size-small)
+    font-weight: var(--base-text-weight-semibold)
+    line-height: 18px
+    letter-spacing: 0.06em
+
+    @media screen and (max-width: 374px)
+      display: none
 
   &--modules-menu-header
     .op-logo
@@ -104,21 +126,5 @@
       .global-search
         display: block
 
-      .top-menu-search
-        margin: 0
-
-        &--button
-          display: none
-          color: var(--header-item-font-color)
-
-    @media screen and (max-width: 379px)
-      .op-app-menu
+      .top-menu-search--button
         display: none
-
-      .top-menu-search
-        padding-right: 1rem
-
-  &.op-app-header_development
-    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='32' fill='black'><text dominant-baseline='middle' font-family='Courier, mono' font-size='14px'><tspan x='0' y='8'>development</tspan><tspan x='-60' y='24'>development</tspan><tspan x='60' y='24'>development</tspan></text></svg>")
-    background-position: center
-    background-blend-mode: overlay

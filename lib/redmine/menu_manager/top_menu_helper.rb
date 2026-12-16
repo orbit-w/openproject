@@ -41,11 +41,15 @@ module Redmine::MenuManager::TopMenuHelper
   end
 
   def top_menu_left_menu_items
-    [
-      render_module_top_menu_node,
-      render_logo,
-      render_logo_icon
-    ]
+    [render_module_top_menu_node, render_header_brand]
+  end
+
+  def render_header_brand
+    elements = [render_logo, render_logo_icon]
+    if OpenProject::Configuration.development_highlight_enabled?
+      elements << tag.span(I18n.t("header.development_badge"), class: "op-app-header--environment")
+    end
+    safe_join(elements)
   end
 
   def render_top_menu_center
@@ -93,7 +97,8 @@ module Redmine::MenuManager::TopMenuHelper
   def render_global_search_input
     angular_component_tag "opce-global-search",
                           inputs: {
-                            placeholder: I18n.t("global_search.placeholder", app_title: Setting.app_title)
+                            placeholder: I18n.t("global_search.placeholder", app_title: global_search_app_title),
+                            show_shortcut: !User.current.pref.disable_keyboard_shortcuts?
                           }
   end
 
@@ -109,6 +114,13 @@ module Redmine::MenuManager::TopMenuHelper
   end
 
   private
+
+  def global_search_app_title
+    title = Setting.app_title
+    return title unless I18n.locale.to_s.start_with?("zh") && title == Settings::Definition[:app_title].default
+
+    "跃动方糖"
+  end
 
   def render_notification_top_menu_node
     return "".html_safe unless User.current.logged?

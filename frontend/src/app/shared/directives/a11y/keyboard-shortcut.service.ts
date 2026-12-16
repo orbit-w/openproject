@@ -31,7 +31,7 @@ import { PathHelperService } from 'core-app/core/path-helper/path-helper.service
 import { CurrentProjectService } from 'core-app/core/current-project/current-project.service';
 import { ConfigurationService } from 'core-app/core/config/configuration.service';
 import { HotkeyDispatcher } from 'core-common/hotkeys/hotkey-dispatcher';
-import { accessKeys } from 'core-app/shared/directives/a11y/access-keys';
+import { accessKeys, quickSearchShortcut } from 'core-app/shared/directives/a11y/access-keys';
 
 type AccessKeyName = keyof typeof accessKeys;
 
@@ -89,7 +89,7 @@ export class KeyboardShortcutService {
     'd w p': this.accessKey('details'),
     'm': this.accessKey('moreMenu'),
     'p': this.accessKey('projectSearch'),
-    's': this.accessKey('quickSearch'),
+    [quickSearchShortcut]: this.accessKey('quickSearch'),
     'k': () => this.focusPrevItem(),
     'j': () => this.focusNextItem(),
   }, { repeat: ['j', 'k'] });

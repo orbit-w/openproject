@@ -29,6 +29,8 @@
 
 module Redmine::MenuManager::TopMenu::HelpMenu
   def render_help_top_menu_node(item = help_menu_item)
+    return unless item
+
     cache_key = ["help_top_menu_node",
                  OpenProject::Static::Links.cache_key,
                  I18n.locale,
@@ -54,7 +56,7 @@ module Redmine::MenuManager::TopMenu::HelpMenu
   end
 
   def help_menu_item
-    split_top_menu_into_main_or_more_menus[:help]
+    split_top_menu_into_main_or_more_menus.fetch(:help, nil)
   end
 
   def render_help_dropdown

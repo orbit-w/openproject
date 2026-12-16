@@ -44,12 +44,13 @@ module Redmine::MenuManager::TopMenu::QuickAddMenu
                                          menu_id: "op-app-header--quick-add-menu",
                                          anchor_align: :end) do |menu|
       menu.with_show_button(scheme: :primary,
-                            classes: "op-app-header--primer-button",
+                            classes: class_names("op-app-header--primer-button", "op-app-header--quick-add",
+                                                 "op-app-header--quick-add_brand": !apply_custom_styles?),
                             test_selector: "quick-add-menu-button",
-                            px: 2) do |button|
+                            aria: { label: I18n.t(:button_create) }) do |button|
         button.with_leading_visual_icon(icon: :plus)
-        button.with_tooltip(text: I18n.t("menus.quick_add.label"))
-        render(Primer::Beta::Octicon.new(icon: "triangle-down", aria: { label: I18n.t("menus.quick_add.label") }))
+        button.with_trailing_visual_icon(icon: :"chevron-down")
+        I18n.t(:button_create)
       end
 
       with_item_group(menu) { add_quick_add_items(menu) }

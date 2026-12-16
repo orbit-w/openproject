@@ -4053,6 +4053,7 @@ en:
   gui_validation_error_plural: "%{count} errors"
 
   header:
+    development_badge: "DEV"
     project_select_component:
       all_projects: "All projects"
       favorites: "Favorites"

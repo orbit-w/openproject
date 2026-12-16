@@ -4,7 +4,7 @@ $op-logo-icon-margin-y: 11px // Ensures the mobile logo has the same vertical sp
 .op-logo
   width: 130px
   height: var(--header-height)
-  margin: 0 0.5rem
+  margin: 0 12px
 
   &--link
     margin: $op-logo-link-margin-y 0
@@ -24,7 +24,7 @@ $op-logo-icon-margin-y: 11px // Ensures the mobile logo has the same vertical sp
     background-position: left center
     background-size: contain
     @media screen and (max-width: 850px)
-      margin: $op-logo-icon-margin-y 0 $op-logo-icon-margin-y 0.5rem
+      margin: $op-logo-icon-margin-y 6px
       display: block
-      width: 130px
+      width: calc(var(--header-height) - (#{$op-logo-icon-margin-y} * 2))
       height: calc(100% - (#{$op-logo-icon-margin-y} * 2))

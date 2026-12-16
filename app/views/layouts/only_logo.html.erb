@@ -35,12 +35,9 @@ See COPYRIGHT and LICENSE files for more details.
   <%= render "layouts/theme_bootstrap" %>
   <%= render partial: "layouts/flashes" %>
   <div id="wrapper">
-    <header class="op-app-header<%= " op-app-header_development" if OpenProject::Configuration.development_highlight_enabled? %>">
+    <header class="op-app-header">
       <div class="op-app-header--center">
-        <div class="op-logo">
-          <%= link_to(I18n.t("label_home"), configurable_home_url, class: "op-logo--link") %>
-        </div>
-        <%= link_to(I18n.t("label_home"), configurable_home_url, class: "op-logo--icon op-logo--link op-logo--icon_white") %>
+        <%= render_header_brand %>
       </div>
     </header>
     <main id="content-wrapper">

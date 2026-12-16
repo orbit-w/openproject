@@ -1,20 +1,12 @@
 @import "helpers"
 
-// search bar has a min-width of 300px and should adapt to every screen size
-$search-input-width: calc(300px + 3vw)
-$search-input-width-expanded: 500px
-$search-input-height: 30px
-
 .top-menu-search
   display: flex
   align-items: center
   position: relative
   height: var(--header-height)
   line-height: var(--header-height)
-  margin: 0 15px
-
-  @media screen and (max-width: $breakpoint-md)
-    margin: 0
+  color: var(--header-item-font-color)
 
   &--back-button
     display: none
@@ -22,7 +14,11 @@ $search-input-height: 30px
   &--button
     @include unset-button-styles
     position: absolute
-    left: 2px
+    left: 4px
+    display: grid
+    place-items: center
+    height: var(--header-control-height)
+    line-height: 1
     font-size: var(--header-item-font-size)
     color: var(--header-item-font-color)
     z-index: 1
@@ -34,11 +30,32 @@ $search-input-height: 30px
 
     @media screen and (max-width: $breakpoint-md)
       position: relative
-      padding: 0 8px
+      left: auto
+      width: var(--header-control-height)
+      border-radius: var(--header-control-radius)
 
       &:hover
-        color: var(--header-item-font-hover-color)
-        border-bottom: var(--header-border-bottom-width) solid var(--header-border-bottom-color)
+        background: var(--header-control-bg)
+
+  &--shortcut
+    position: absolute
+    right: 10px
+    min-width: 20px
+    line-height: 18px
+    padding: 0 4px
+    font-family: inherit
+    font-size: var(--text-body-size-small)
+    text-align: center
+    text-transform: uppercase
+    color: inherit
+    background: transparent
+    border: 1px solid var(--header-control-border)
+    border-radius: var(--borderRadius-small)
+    box-shadow: none
+    pointer-events: none
+
+    @media screen and (max-width: $breakpoint-md), (pointer: coarse)
+      display: none
 
   &--loading
     top: var(--header-height) - 11px  // display directly under ng-input field
@@ -46,25 +63,32 @@ $search-input-height: 30px
     z-index: 1051
 
   &--input
-    width: $search-input-width
-    font-size: 0.9rem
-    -webkit-transition: width 0.2s ease-in-out
-    transition: width 0.2s ease-in-out
+    font-size: var(--header-item-font-size)
+    border-radius: var(--header-control-radius)
     .ng-input input.global-search--input
       color: var(--header-item-font-color) !important
     &::-ms-clear
       margin-right: 5px
       width: 20px
 
-    .ng-select-container
-      background: transparent !important
-      border-color: var(--header-item-font-color) !important
+    &.ng-select.ng-select-single > .ng-select-container
+      height: 36px !important
+      background: var(--search-bg, var(--header-control-bg)) !important
+      border-color: var(--search-border, var(--header-control-border)) !important
+      border-radius: inherit
+
+      @media (prefers-reduced-motion: no-preference)
+        transition: background-color 150ms, border-color 150ms
 
       &:focus-within
-        @include focus
+        outline: 2px solid var(--focus-outlineColor)
+        outline-offset: 2px
+
+    &:hover
+      --search-bg: var(--header-control-hover-bg)
 
     .ng-value-container
-      padding-left: 35px !important
+      padding-left: 38px !important
 
     .ng-arrow-wrapper
       display: none
@@ -90,9 +114,9 @@ $search-input-height: 30px
       width: calc(100% - 30px)
 
     &.-expanded
-      width: $search-input-width-expanded
-      background: var(--overlay-bgColor)
-      border-radius: var(--borderRadius-medium)
+      --search-bg: var(--overlay-bgColor)
+      --search-border: var(--borderColor-default)
+
       .ng-input input.global-search--input, .ng-clear-wrapper
         color: var(--body-font-color) !important
       .ng-placeholder
@@ -114,8 +138,11 @@ $search-input-height: 30px
       max-height: 80vh
       height: auto
 
-    .ng-dropdown-panel
-      width: $search-input-width-expanded !important
+    .ng-dropdown-panel.ng-select-bottom
+      margin-top: 10px
+      border-radius: var(--header-control-radius)
+      box-shadow: var(--shadow-floating-small)
+      overflow: hidden
 
     .ng-option
       border-bottom: 1px solid var(--borderColor-default)

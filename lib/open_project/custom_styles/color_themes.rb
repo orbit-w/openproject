@@ -35,7 +35,7 @@ module OpenProject::CustomStyles
 
     PRIMER_PRIMARY_BUTTON_COLOR = "#1F883D"
     ACCENT_COLOR = "#0F41B5"
-    DEFAULT_HEADER_BG_COLOR = "#0F41B5"
+    DEFAULT_HEADER_BG_COLOR = "#142747"
 
     THEMES = [
       {

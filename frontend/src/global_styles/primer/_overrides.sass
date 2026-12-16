@@ -77,10 +77,15 @@
 
 .Button.op-app-header--primer-button
   align-self: center
-  min-width: var(--control-medium-size)
+  min-width: var(--header-control-height)
+  height: var(--header-control-height)
+  border-radius: var(--header-control-radius)
+  --control-transparent-bgColor-hover: var(--header-control-bg)
+  --button-invisible-bgColor-active: var(--header-control-hover-bg)
 
-  &:hover
-    color: var(--header-item-font-hover-color)
+  &:focus-visible
+    outline-offset: 2px
+    box-shadow: none
 
   &:not(.Button--primary),
   &:not(.Button--primary) svg
@@ -88,6 +93,26 @@
 
   svg
     align-self: center
+
+  &.op-app-header--quick-add
+    min-width: max-content
+
+    @media screen and (max-width: $breakpoint-lg)
+      min-width: var(--header-control-height)
+      padding: 0
+      --control-medium-gap: 0px
+
+      .Button-label,
+      .Button-trailingVisual
+        display: none
+
+  &.op-app-header--quick-add_brand
+    :is([data-light-theme="light"], [data-dark-theme="dark"]) &
+      --button-primary-bgColor-rest: var(--header-action-bg-color)
+      --button-primary-bgColor-hover: color-mix(in srgb, var(--header-action-bg-color) 80%, white)
+      --button-primary-bgColor-active: color-mix(in srgb, var(--header-action-bg-color) 90%, black)
+      --button-primary-fgColor-rest: var(--header-action-fg-color)
+      --button-primary-iconColor-rest: var(--header-action-fg-color)
 
 // The StatusButtonComponent overrides the icon color when it’s an IconButton.
 // This makes sure the icon takes the color we set when we use it in the

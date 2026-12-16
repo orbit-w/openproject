@@ -52,6 +52,7 @@ export function menuTourSteps():OnboardingStep[] {
       shape: 'circle',
       showSkip: false,
       nextButton: { text: I18n.t('js.onboarding.buttons.got_it') },
+      condition: () => document.getElementById('op-app-header--help-menu-button') !== null,
     },
   ];
 }

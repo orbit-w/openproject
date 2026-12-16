@@ -51,7 +51,7 @@ import { populateInputsFromDataset } from 'core-app/shared/components/dataset-in
 import { ApiV3FilterBuilder } from 'core-app/shared/helpers/api-v3/api-v3-filter-builder';
 import { announce } from '@primer/live-region-element';
 import { NgOption } from '@ng-select/ng-select';
-import { accessKeys } from 'core-app/shared/directives/a11y/access-keys';
+import { accessKeys, quickSearchShortcut } from 'core-app/shared/directives/a11y/access-keys';
 import { matchesRoutingId } from 'core-app/features/work-packages/helpers/work-package-id-resolvers';
 
 interface SearchOptionItem {
@@ -98,8 +98,10 @@ export class GlobalSearchInputComponent implements AfterViewInit, OnDestroy {
   readonly recentItemsService = inject(RecentItemsService);
 
   protected readonly accessKeys = accessKeys;
+  protected readonly quickSearchShortcut = quickSearchShortcut;
 
   @Input() public placeholder:string;
+  @Input() public showShortcut = false;
 
   @ViewChild('btn', { static: true }) btn:ElementRef<HTMLButtonElement>;
 
@@ -194,12 +196,11 @@ export class GlobalSearchInputComponent implements AfterViewInit, OnDestroy {
     if (insideOrSelf(this.btn.nativeElement, event.target as HTMLElement)) {
       if (this.deviceService.isTablet) {
         this.toggleMobileSearch();
-        // open ng-select menu on default
-        document.querySelector<HTMLInputElement>('.ng-input input')?.focus();
+        this.ngSelectComponent.ngSelectInstance.focus();
         // only for mobile and not for all devices!
         // See https://github.com/opf/openproject/commit/a2eb0cd6025f2ecaca00f4ed81c4eb8e9399bd86
         event.stopPropagation();
-      } else if (this.searchTerm?.length === 0) {
+      } else if (!this.searchTerm) {
         this.ngSelectComponent.ngSelectInstance.focus();
       } else {
         this.submitNonEmptySearch('');

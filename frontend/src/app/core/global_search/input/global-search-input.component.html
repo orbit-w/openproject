@@ -20,7 +20,7 @@
     [label]="text.search"
     [class.-input-focused]="expanded"
     (click)="handleClick($event)"
-    tabindex="-1"
+    [attr.tabindex]="deviceService.isTablet ? null : -1"
     >
     <op-icon icon-classes="icon5 icon-search ellipsis" />
   </button>
@@ -91,4 +91,7 @@
       }
     </ng-template>
   </op-autocompleter>
+  @if (showShortcut && !expanded) {
+    <kbd class="top-menu-search--shortcut" aria-hidden="true">{{ quickSearchShortcut }}</kbd>
+  }
 </div>

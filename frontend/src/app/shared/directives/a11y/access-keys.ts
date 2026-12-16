@@ -25,6 +25,8 @@
 // See COPYRIGHT and LICENSE files for more details.
 //++
 
+export const quickSearchShortcut = 's';
+
 export const accessKeys = {
   newWorkPackage: 2,
   edit: 3,
