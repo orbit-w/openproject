@@ -106,6 +106,8 @@ module Redmine::MenuManager::TopMenu::ModuleMenu
 
   def module_top_menu_item_groups
     items = more_top_menu_items
+    return [] if items.empty?
+
     item_groups = []
 
     # add untitled group, if no heading is present
@@ -132,6 +134,6 @@ module Redmine::MenuManager::TopMenu::ModuleMenu
   # Menu items for the modules top menu
   def more_top_menu_items
     split = split_top_menu_into_main_or_more_menus
-    split[:modules] + split[:my]
+    (split[:modules] + split[:my]).select { |item| visible_node?(:global_menu, item) }
   end
 end

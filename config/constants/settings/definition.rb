@@ -487,6 +487,11 @@ module Settings
         description: "Hide the Enterprise enterprise banners",
         default: false
       },
+      ee_hide_sidebar_upsells: {
+        description: "Hide unavailable Enterprise features in the modules menu and global, project and notification sidebars.",
+        default: true,
+        writable: false
+      },
       enable_internal_assets_server: {
         description: "Serve assets through the Rails internal asset server",
         default: false,

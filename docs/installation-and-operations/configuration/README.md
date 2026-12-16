@@ -729,6 +729,8 @@ OPENPROJECT_IMPRESSUM__LINK="https://impressum.example.com"
 
 You can disable specific menu items in the menu sidebar for each main menu (such as Administration and Projects). The configuration can be done through environment variables. You have to define one variable for each menu that shall be hidden.
 
+The modules menu in the header also hides items excluded from the global sidebar (`global_menu`). Use `top_menu` to hide additional items in the header only.
+
 _default: {}_
 
 For instance 'Roles' and 'Types' under 'Administration' can be disabled by defining the following variable:

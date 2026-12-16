@@ -69,7 +69,7 @@ RSpec.describe "Team planner Menu Item",
     context "as a user that does not have create rights" do
       current_user { user_without_rights }
 
-      context "when EE disabled" do
+      context "when EE is disabled and sidebar upsells are visible", with_config: { ee_hide_sidebar_upsells: false } do
         it "does not show the create team planner option" do
           visit project_path(project)
 
@@ -97,7 +97,7 @@ RSpec.describe "Team planner Menu Item",
     context "as a user that has create rights" do
       current_user { user_with_rights }
 
-      context "when EE disabled" do
+      context "when EE is disabled and sidebar upsells are visible", with_config: { ee_hide_sidebar_upsells: false } do
         it "does not show the create team planner option" do
           visit project_path(project)
 

@@ -395,10 +395,15 @@ module Redmine::MenuManager::MenuHelper
   end
 
   def visible_node?(menu, node)
+    return false if sidebar_upsell?(menu, node) && OpenProject::Configuration.ee_hide_sidebar_upsells?
     return true if hidden_menu_items.blank?
 
     hidden_nodes = hidden_menu_items[menu.to_s] || []
     hidden_nodes.exclude? node.name.to_s
+  end
+
+  def sidebar_upsell?(menu, node)
+    %i[global_menu project_menu].include?(menu) && node.enterprise_feature_missing?
   end
 
   def node_engine(node)

@@ -223,6 +223,7 @@ For reference, here is an overview of the latest stable version's environment va
 | `OPENPROJECT_DURATION__FORMAT` | `"hours_only"` | Format for displaying durations |
 | `OPENPROJECT_EDITION` | `"standard"` | OpenProject edition mode |
 | `OPENPROJECT_EE__HIDE__BANNERS` | `false` | Hide the Enterprise enterprise banners |
+| `OPENPROJECT_EE__HIDE__SIDEBAR__UPSELLS` | `true` | Hide unavailable Enterprise features in the modules menu and global, project and notification sidebars. |
 | `OPENPROJECT_EE__MANAGER__VISIBLE` | `true` | Show the Enterprise configuration page |
 | `OPENPROJECT_EMAIL__DELIVERY__CONFIGURATION` | `"inapp"` |  |
 | `OPENPROJECT_EMAIL__DELIVERY__METHOD` | `nil` | Email delivery method |

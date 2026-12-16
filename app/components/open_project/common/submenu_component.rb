@@ -32,7 +32,7 @@ module OpenProject
     class SubmenuComponent < ApplicationComponent
       def initialize(sidebar_menu_items: nil, searchable: false, create_btn_options: nil)
         super()
-        @sidebar_menu_items = sidebar_menu_items
+        @sidebar_menu_items = visible_groups(sidebar_menu_items)
         @searchable = searchable
         @create_btn_options = create_btn_options
       end
@@ -49,6 +49,19 @@ module OpenProject
       def nested_sidebar_menu_items
         @sidebar_menu_items
           .filter { |menu_item| menu_item.header.present? && menu_item.children.any? }
+      end
+
+      private
+
+      def visible_groups(groups)
+        return groups unless OpenProject::Configuration.ee_hide_sidebar_upsells?
+
+        groups&.filter_map do |group|
+          next group unless group.children.any?(&:show_enterprise_icon)
+
+          children = group.children.reject(&:show_enterprise_icon)
+          group.with(children:) if children.any?
+        end
       end
     end
   end

@@ -114,8 +114,13 @@ RSpec.describe "Top menu items", :js do
     context "as an admin" do
       let(:user) { create(:admin) }
 
-      it "displays all items" do
-        has_menu_items?(*all_items)
+      it "displays available items without the unlicensed team planner" do
+        has_menu_items?(*(all_items - [team_planners_item]))
+      end
+
+      it "respects global sidebar exclusions",
+         with_config: { hidden_menu_items: { global_menu: %w[meetings news cost_reports_global] } } do
+        has_menu_items?(*(all_items - [team_planners_item, meetings_item, news_item, reporting_item]))
       end
 
       it "visits all module pages", :aggregate_failures, with_ee: %i[team_planner_view] do
@@ -139,8 +144,8 @@ RSpec.describe "Top menu items", :js do
         -> { mock_permissions_for(user, &:allow_everything) }
       end
 
-      it "displays all options" do
-        has_menu_items?(*all_items)
+      it "displays available options without the unlicensed team planner" do
+        has_menu_items?(*(all_items - [team_planners_item]))
       end
     end
 
