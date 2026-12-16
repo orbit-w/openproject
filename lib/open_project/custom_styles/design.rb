@@ -47,21 +47,13 @@ module OpenProject::CustomStyles
     ##
     # Path to favicon
     def favicon_asset_path
-      if OpenProject::Configuration.development_highlight_enabled?
-        "development/favicon.ico".freeze
-      else
-        "favicon.ico".freeze
-      end
+      "sparkcube/favicon.ico".freeze
     end
 
     ##
     # Path to apple touch icon
     def apple_touch_icon_asset_path
-      if OpenProject::Configuration.development_highlight_enabled?
-        "development/apple-touch-icon-120x120.png".freeze
-      else
-        "apple-touch-icon-120x120.png".freeze
-      end
+      "sparkcube/apple-touch-icon-120x120.png".freeze
     end
 
     ##

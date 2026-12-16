@@ -168,12 +168,35 @@ RSpec.describe CustomStylesHelper do
     subject(:logo_urls) { helper.resolved_logo_urls }
 
     context "without custom styles" do
+      %i[en de ru zh-CN zh-TW].each do |locale|
+        it "uses the localized wordmark in every desktop mode for #{locale}" do
+          I18n.with_locale(locale) do
+            language = %i[zh-CN zh-TW].include?(locale) ? "zh" : "en"
+
+            expect(logo_urls[:desktop]).to eq(
+              light: helper.asset_path("sparkcube/logo-#{language}-white.svg"),
+              light_high_contrast: helper.asset_path("sparkcube/logo-#{language}-dark.svg"),
+              dark: helper.asset_path("sparkcube/logo-#{language}-white.svg")
+            )
+          end
+        end
+      end
+
+      it "switches back to English after rendering Chinese in the same process" do
+        chinese = I18n.with_locale(:"zh-CN") { helper.resolved_logo_urls }
+        english = I18n.with_locale(:en) { helper.resolved_logo_urls }
+
+        expect(chinese.dig(:desktop, :light)).to eq(helper.asset_path("sparkcube/logo-zh-white.svg"))
+        expect(english.dig(:desktop, :light)).to eq(helper.asset_path("sparkcube/logo-en-white.svg"))
+        expect(chinese[:mobile]).to eq(english[:mobile])
+      end
+
       it "returns distinct default mobile logos" do
         expect(logo_urls[:mobile]).to eq(
-          light: helper.asset_path("icon_logo.svg"),
-          white: helper.asset_path("icon_logo_white.svg"),
-          light_high_contrast: helper.asset_path("icon_logo.svg"),
-          dark: helper.asset_path("icon_logo_white.svg")
+          light: helper.asset_path("sparkcube/icon.svg"),
+          white: helper.asset_path("sparkcube/icon-white.svg"),
+          light_high_contrast: helper.asset_path("sparkcube/icon.svg"),
+          dark: helper.asset_path("sparkcube/icon-white.svg")
         )
       end
     end
@@ -213,9 +236,9 @@ RSpec.describe CustomStylesHelper do
         )
 
         expect(logo_urls[:desktop]).to eq(
-          light: helper.asset_path("logo_openproject_white_big.png"),
+          light: helper.asset_path("sparkcube/logo-en-white.svg"),
           light_high_contrast: path,
-          dark: helper.asset_path("logo_openproject_white_big.png")
+          dark: helper.asset_path("sparkcube/logo-en-white.svg")
         )
       end
     end
@@ -261,8 +284,8 @@ RSpec.describe CustomStylesHelper do
         )
 
         expect(logo_urls[:desktop]).to eq(
-          light: helper.asset_path("logo_openproject_white_big.png"),
-          light_high_contrast: helper.asset_path("logo_openproject.png"),
+          light: helper.asset_path("sparkcube/logo-en-white.svg"),
+          light_high_contrast: helper.asset_path("sparkcube/logo-en-dark.svg"),
           dark: path
         )
       end
@@ -279,7 +302,7 @@ RSpec.describe CustomStylesHelper do
         )
 
         expect(logo_urls.dig(:desktop, :dark)).to eq(path)
-        expect(logo_urls.dig(:desktop, :light)).to eq(helper.asset_path("logo_openproject_white_big.png"))
+        expect(logo_urls.dig(:desktop, :light)).to eq(helper.asset_path("sparkcube/logo-en-white.svg"))
       end
     end
 
@@ -295,20 +318,26 @@ RSpec.describe CustomStylesHelper do
 
         expect(logo_urls[:desktop]).to eq(
           light: helper.asset_path(current_theme.theme_logo),
-          light_high_contrast: helper.asset_path("logo_openproject.png"),
+          light_high_contrast: helper.asset_path("sparkcube/logo-en-dark.svg"),
           dark: path
         )
       end
     end
 
-    context "with a theme logo and Russian locale", with_ee: %i[define_custom_style] do
+    context "with the built-in gray theme", with_ee: %i[define_custom_style] do
       let(:current_theme) { create(:custom_style, theme_logo: "logo_openproject.png") }
 
-      it "substitutes the Russian variant for the theme logo" do
-        I18n.with_locale(:ru) do
-          expect(logo_urls.dig(:desktop, :light)).to eq(helper.asset_path("logo-black-bg-ua.png"))
-          expect(logo_urls.dig(:desktop, :dark)).to eq(helper.asset_path("logo-black-bg-ua.png"))
-          expect(logo_urls.dig(:desktop, :light_high_contrast)).to eq(helper.asset_path("logo-black-bg-ua.png"))
+      %i[en ru zh-CN zh-TW].each do |locale|
+        it "keeps the #{locale} wordmark legible in light, dark, and high-contrast modes" do
+          I18n.with_locale(locale) do
+            language = %i[zh-CN zh-TW].include?(locale) ? "zh" : "en"
+
+            expect(logo_urls[:desktop]).to eq(
+              light: helper.asset_path("sparkcube/logo-#{language}-dark.svg"),
+              light_high_contrast: helper.asset_path("sparkcube/logo-#{language}-dark.svg"),
+              dark: helper.asset_path("sparkcube/logo-#{language}-white.svg")
+            )
+          end
         end
       end
     end

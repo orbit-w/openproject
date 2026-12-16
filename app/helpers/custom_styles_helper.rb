@@ -214,13 +214,9 @@ module CustomStylesHelper
   end
 
   def default_logo_urls
-    desktop_light = asset_path(I18n.locale == :ru ? "logo-white-bg-ua.png" : "logo_openproject_white_big.png")
-    desktop_light_high_contrast = if OpenProject::Configuration.bim?
-                                    asset_path("bim/logo_openproject_bim_big_coloured.png")
-                                  else
-                                    asset_path(I18n.locale == :ru ? "logo-black-bg-ua.png" : "logo_openproject.png")
-                                  end
-    mobile_white = asset_path("icon_logo_white.svg")
+    desktop_light = asset_path(sparkcube_logo_asset_path(:white))
+    desktop_light_high_contrast = asset_path(sparkcube_logo_asset_path(:dark))
+    mobile_white = asset_path("sparkcube/icon-white.svg")
 
     {
       desktop: {
@@ -229,9 +225,9 @@ module CustomStylesHelper
         dark: desktop_light
       },
       mobile: {
-        light: asset_path("icon_logo.svg"),
+        light: asset_path("sparkcube/icon.svg"),
         white: mobile_white,
-        light_high_contrast: asset_path("icon_logo.svg"),
+        light_high_contrast: asset_path("sparkcube/icon.svg"),
         dark: mobile_white
       }
     }
@@ -239,12 +235,15 @@ module CustomStylesHelper
 
   def logo_urls_with_custom_style(custom_style, defaults)
     desktop, mobile = custom_logo_urls(custom_style).fetch_values(:desktop, :mobile)
-    theme_logo = locale_aware_theme_logo(custom_style)
+    theme_logos = {
+      light: locale_aware_theme_logo(custom_style),
+      dark: locale_aware_theme_logo(custom_style, color_mode: :dark)
+    }.compact
 
     desktop = desktop_fallback_to_mobile(custom_style, desktop, mobile)
 
     {
-      desktop: defaults[:desktop].merge({ light: theme_logo, dark: theme_logo }.compact).merge(desktop.compact),
+      desktop: defaults[:desktop].merge(theme_logos).merge(desktop.compact),
       mobile: defaults[:mobile].merge(mobile.compact).merge(white: mobile[:light] || defaults.dig(:mobile, :white))
     }
   end
@@ -261,11 +260,16 @@ module CustomStylesHelper
     end
   end
 
-  def locale_aware_theme_logo(custom_style)
+  def sparkcube_logo_asset_path(variant)
+    language = I18n.locale.to_s.start_with?("zh") ? "zh" : "en"
+    "sparkcube/logo-#{language}-#{variant}.svg"
+  end
+
+  def locale_aware_theme_logo(custom_style, color_mode: :light)
     return if custom_style.theme_logo.blank?
 
     logo = custom_style.theme_logo
-    logo = "logo-black-bg-ua.png" if I18n.locale == :ru && logo == "logo_openproject.png"
+    logo = sparkcube_logo_asset_path(color_mode == :dark ? :white : :dark) if logo == "logo_openproject.png"
 
     asset_path(logo)
   end
