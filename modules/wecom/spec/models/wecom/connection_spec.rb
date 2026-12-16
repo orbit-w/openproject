@@ -45,4 +45,19 @@ RSpec.describe Wecom::Connection do
   it "invalidates the credential fingerprint when credentials change" do
     expect { connection.update!(wecom_secret: "replacement") }.to change(connection, :credential_fingerprint)
   end
+
+  it "recognizes loopback callback hosts" do
+    %w[localhost dev.localhost 127.0.0.1 [::1]].each do |host|
+      allow(ActionMailer::Base).to receive(:default_url_options).and_return({ host:, protocol: "http", port: 3000 })
+      expect(connection).to be_local_callback
+    end
+  end
+
+  it "separates the WeCom domain from the public callback URL including the path prefix" do
+    allow(ActionMailer::Base).to receive(:default_url_options)
+      .and_return({ host: "projects.example.org", protocol: "https", script_name: "/op" })
+    expect(connection).not_to be_local_callback
+    expect(connection.callback_host).to eq("projects.example.org")
+    expect(connection.callback_url).to eq("https://projects.example.org/op/wecom/callback")
+  end
 end

@@ -40,9 +40,8 @@ module Interceptors
     module_function
 
     def delivering_email(mail)
-      domains = ::OpenProject::BlockedEmailDomains.domains
-
-      return if domains.empty?
+      # Jira and WeCom can create users without a deliverable email address.
+      domains = ::OpenProject::BlockedEmailDomains.domains + ["noemail.invalid"]
 
       FIELDS.each { |field| remove_blocked(mail, field, domains) }
     end

@@ -1,0 +1,73 @@
+<%#-- copyright
+OpenProject is an open source project management software.
+Copyright (C) the OpenProject GmbH
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 3.
+
+OpenProject is a fork of ChiliProject, which is a fork of Redmine. The copyright follows:
+Copyright (C) 2006-2013 Jean-Philippe Lang
+Copyright (C) 2010-2013 the ChiliProject Team
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+See COPYRIGHT and LICENSE files for more details.
+
+++#%>
+
+<%= render(Primer::Alpha::Layout.new(stacking_breakpoint: :md, first_in_source: :main)) do |layout| %>
+  <% layout.with_main do %>
+    <%= settings_primer_form_with(model: @connection, url: wecom_connection_path, method: :patch) do |f| %>
+      <%=
+        render(Primer::Beta::Subhead.new) do |heading|
+          heading.with_heading(tag: :h2, size: :medium) { t("wecom.credentials") }
+          heading.with_description { t("wecom.setup_hint") }
+        end
+      %>
+      <%= render Wecom::ConnectionForm.new(f) %>
+    <% end %>
+  <% end %>
+
+  <% layout.with_sidebar(col_placement: :end, row_placement: :end, width: :wide) do %>
+    <%= render(Primer::OpenProject::SidePanel.new(spacious: true)) do |panel| %>
+      <% panel.with_section do |section| %>
+        <% section.with_title(tag: :h2, font_size: 4) { t("wecom.callback") } %>
+        <% if @connection.local_callback? %>
+          <%= render(Primer::Alpha::Banner.new(scheme: :warning, icon: :alert, mb: 3)) do %>
+            <%= t("wecom.check.local_callback") %>
+            <%= link_to t(:label_system_settings), admin_settings_general_path %>
+          <% end %>
+        <% else %>
+          <%= render(Primer::Beta::Heading.new(tag: :h3, font_size: 5, mb: 1)) { t("wecom.callback_domain") } %>
+          <%= render OpPrimer::CopyToClipboardComponent.new(@connection.callback_host) %>
+        <% end %>
+        <%= render(Primer::Beta::Heading.new(tag: :h3, font_size: 5, mt: 3, mb: 1)) { t("wecom.callback_url") } %>
+        <%= render OpPrimer::CopyToClipboardComponent.new(@connection.callback_url) %>
+      <% end %>
+
+      <% if @connection.persisted? %>
+        <% panel.with_section do |section| %>
+          <% section.with_title(tag: :h2, font_size: 4) { t("wecom.check.title") } %>
+          <% section.with_description { t("wecom.check.hint") } %>
+          <%= form_tag test_connection_wecom_connection_path, method: :post, class: "d-flex flex-wrap gap-2" do %>
+            <%= render(Primer::Beta::Button.new(type: :submit)) { t("wecom.check.application") } %>
+            <%= render(Primer::Beta::Button.new(tag: :a, href: wecom_test_login_path, data: { turbo: false })) do %>
+              <%= t("wecom.check.identity") %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

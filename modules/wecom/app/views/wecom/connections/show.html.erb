@@ -1,70 +1,28 @@
 <% html_title t(:label_administration), t("wecom.title") %>
-<%= render Primer::OpenProject::PageHeader.new do |header| %>
-  <% header.with_title { t("wecom.title") } %>
-  <% header.with_breadcrumbs([{ href: admin_index_path, text: t(:label_administration) }, t("wecom.title")]) %>
+<%=
+  render(Primer::OpenProject::PageHeader.new) do |header|
+    header.with_title { t("wecom.title") }
+    header.with_breadcrumbs(
+      [{ href: admin_index_path, text: t(:label_administration) },
+       { href: admin_settings_authentication_path, text: t(:label_authentication), skip_for_mobile: true },
+       t("wecom.title")]
+    )
+    if @connection.persisted?
+      tabs = [
+        { name: :settings, label: :"wecom.settings", path: wecom_connection_path },
+        { name: :directory, label: :"wecom.directory", path: wecom_connection_path(tab: :directory) }
+      ]
+      render_tab_header_nav(header, tabs, selected: @tab)
+    end
+  end
+%>
+
+<% @feedback.to_h.each do |type, message| %>
+  <%= render(Primer::Alpha::Banner.new(scheme: type == "error" ? :danger : :success, mb: 3, dismiss_scheme: :hide)) { message } %>
 <% end %>
-<p><%= t("wecom.setup_hint") %></p>
-<p><strong><%= t("wecom.callback_url") %>:</strong> <code><%= @connection.callback_url %></code></p>
-<%= error_messages_for @connection %>
-<%= primer_form_with(model: @connection, url: wecom_connection_path, method: :patch) do |f| %>
-  <%= render Wecom::ConnectionForm.new(f) %>
-<% end %>
 
-<% if @connection.persisted? %>
-  <%= render Primer::Beta::Heading.new(tag: :h2, mt: 4) do %><%= t("wecom.directory") %><% end %>
-  <p><%= t("wecom.sync_hint") %></p>
-  <p><%= t("wecom.last_sync") %>: <%= @connection.last_synced_at ? format_time(@connection.last_synced_at) : t("wecom.never") %></p>
-  <% if @connection.last_sync_error.present? %>
-    <%= render Primer::Alpha::Banner.new(scheme: :danger) do %><%= @connection.last_sync_error %><% end %>
-  <% end %>
-  <%= form_tag synchronize_wecom_connection_path, method: :post do %>
-    <%= render Primer::Beta::Button.new(type: :submit, scheme: :primary) do %><%= t("wecom.synchronize") %><% end %>
-  <% end %>
-
-  <%= render Primer::Beta::Heading.new(tag: :h3, mt: 3) do %><%= t("wecom.departments") %><% end %>
-  <table class="generic-table">
-    <thead><tr>
-      <th scope="col"><%= t("wecom.fields.department_id") %></th>
-      <th scope="col"><%= t("wecom.fields.name") %></th>
-      <th scope="col"><%= t("wecom.fields.parent_id") %></th>
-      <th scope="col"><%= t("wecom.fields.status") %></th>
-    </tr></thead>
-    <tbody>
-      <% @departments.each do |department| %>
-        <tr>
-          <td><%= department.external_id %></td><td><%= department.name %></td>
-          <td><%= department.parent_external_id %></td>
-          <td><%= t(department.in_scope? ? "wecom.available" : "wecom.unavailable") %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-
-  <%= render Primer::Beta::Heading.new(tag: :h3, mt: 3) do %><%= t("wecom.members") %><% end %>
-  <table class="generic-table">
-    <thead><tr>
-      <th scope="col"><%= t("wecom.fields.name") %></th>
-      <th scope="col"><%= t("wecom.fields.external_id") %></th>
-      <th scope="col"><%= t("wecom.departments") %></th>
-      <th scope="col"><%= t("wecom.fields.status") %></th>
-      <th scope="col"><%= t("wecom.fields.account") %></th>
-    </tr></thead>
-    <tbody>
-      <% @members.each do |member| %>
-        <tr>
-          <td><%= member.name %></td><td><%= member.external_id %></td><td><%= member.department&.name %></td>
-          <td><%= t(member.available? ? "wecom.available" : "wecom.unavailable") %></td>
-          <td>
-            <% if member.user %>
-              <%= link_to member.user.login, edit_user_path(member.user) %>
-            <% else %>
-              <%= link_to t("wecom.bind"), edit_wecom_member_path(member) %>
-              <% if member.provisioning_error.present? %><p><%= member.provisioning_error %></p><% end %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-  <%= pagination_links_full @members %>
+<% if @tab == :directory %>
+  <%= render "wecom/connections/directory" %>
+<% else %>
+  <%= render "wecom/connections/settings" %>
 <% end %>

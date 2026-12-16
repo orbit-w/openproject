@@ -55,6 +55,8 @@ module Wecom
     end
 
     def provision!(email)
+      raise Error, I18n.t("wecom.errors.email_required") if email.blank?
+
       @member.update!(email: email.to_s.strip)
       result = ProvisionUserService.new(@member).call
       raise Error, result.message unless result.success?

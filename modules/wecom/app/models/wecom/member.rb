@@ -44,5 +44,21 @@ module Wecom
     def identity_url
       "#{connection.auth_provider.slug}:#{external_id}"
     end
+
+    def account_login
+      "wecom_#{Digest::SHA256.hexdigest([connection.corp_id, external_id].join(':'))[0, 32]}"
+    end
+
+    def placeholder_email
+      "#{account_login}@noemail.invalid"
+    end
+
+    def placeholder_email?
+      provisioned? && user&.mail == placeholder_email
+    end
+
+    def auto_provision?
+      connection.auto_create_users? && available? && (user_id.nil? || placeholder_email?)
+    end
   end
 end

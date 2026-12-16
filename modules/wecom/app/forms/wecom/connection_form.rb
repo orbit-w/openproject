@@ -30,14 +30,17 @@
 module Wecom
   class ConnectionForm < ApplicationForm
     form do |f|
-      f.text_field(name: :corp_id, label: I18n.t("wecom.fields.corp_id"), required: true,
+      f.text_field(name: :corp_id, label: attribute_name(:corp_id), required: true,
                    readonly: model.persisted?, input_width: :large)
-      f.text_field(name: :agent_id, label: I18n.t("wecom.fields.agent_id"), required: true, input_width: :large)
-      f.text_field(name: :wecom_secret, label: I18n.t("wecom.fields.secret"), type: :password, value: "",
+      f.text_field(name: :agent_id, label: attribute_name(:agent_id), required: true, input_width: :large)
+      f.text_field(name: :wecom_secret, label: attribute_name(:encrypted_secret), type: :password, value: "",
                    autocomplete: "new-password", required: !model.persisted?, input_width: :large,
-                   caption: I18n.t("wecom.secret_hint"))
-      %i[login_enabled sync_enabled auto_create_users].each do |field|
-        f.check_box(name: field, label: I18n.t("wecom.fields.#{field}"))
+                   validation_message: model.errors.full_messages_for(:encrypted_secret).to_sentence.presence,
+                   caption: I18n.t(model.persisted? ? "wecom.secret_hint" : "wecom.new_secret_hint"))
+      f.check_box_group(label: I18n.t("wecom.options")) do |group|
+        %i[login_enabled sync_enabled auto_create_users].each do |field|
+          group.check_box(name: field, label: I18n.t("wecom.fields.#{field}"))
+        end
       end
       f.submit(name: :submit, label: I18n.t(:button_save), scheme: :primary)
     end

@@ -30,8 +30,10 @@
 Rails.application.routes.draw do
   namespace :wecom do
     resource :connection, only: %i[show update] do
+      post :test_connection
       post :synchronize
     end
+    match "connection/test_login", to: "login#test_login", via: %i[get post], as: :test_login
     resources :members, only: %i[edit update]
     get "login", to: "login#show", as: :login
     post "login", to: "login#create"

@@ -38,18 +38,39 @@ module Wecom
     def call(code)
       return failure("login_disabled") unless @connection.login_enabled?
 
+      with_verified_identity(code) do |member, profile|
+        return failure("login_disabled") unless @connection.login_enabled?
+        return failure("not_synchronized") unless member&.available?
+
+        email = profile["biz_mail"].presence || profile["email"].presence
+        ProvisionUserService.provision_automatically(member, email:)
+        user_result(member.user)
+      end
+    end
+
+    def verify_identity(code)
+      with_verified_identity(code) do |member, _profile|
+        ServiceResult.success(message: verification_message(member))
+      end
+    end
+
+    private
+
+    def with_verified_identity(code)
       userid = userid_for(code)
       return failure("not_a_member") unless userid.is_a?(String) && userid.present?
 
       profile = @client.member(userid)
       return failure("inactive") unless active_profile?(profile, userid)
 
-      @connection.with_lock { authenticate_member!(userid, profile) }
+      @connection.with_lock do
+        return failure("invalid_state") unless @connection.credential_fingerprint == @fingerprint
+
+        yield @connection.members.find_by(external_id: userid), profile
+      end
     rescue Error, KeyError, ActiveSupport::MessageEncryptor::InvalidMessage
       failure("authentication_failed")
     end
-
-    private
 
     def userid_for(code)
       identity = @client.identity(code)
@@ -60,18 +81,12 @@ module Wecom
       profile["userid"] == userid && profile["status"] == 1
     end
 
-    def authenticate_member!(userid, profile)
-      return failure("login_disabled") unless configuration_unchanged?
+    def verification_message(member)
+      return I18n.t("wecom.check.sync_required") unless member&.available?
+      return I18n.t("wecom.check.binding_required") unless member.user
+      return I18n.t("wecom.check.account_inactive") unless member.user.active?
 
-      member = @connection.members.find_by(external_id: userid)
-      return failure("not_synchronized") unless member&.available?
-
-      provision(member, profile) if member.user.nil? && @connection.auto_create_users?
-      user_result(member.user)
-    end
-
-    def configuration_unchanged?
-      @connection.login_enabled? && @connection.credential_fingerprint == @fingerprint
+      I18n.t("wecom.check.identity_verified")
     end
 
     def user_result(user)
@@ -79,12 +94,6 @@ module Wecom
       return failure("inactive") unless user.active?
 
       ServiceResult.success(result: user)
-    end
-
-    def provision(member, profile)
-      email = profile["biz_mail"].presence || profile["email"].presence
-      member.update!(email:) if email.present?
-      ProvisionUserService.new(member).call
     end
 
     def failure(key)

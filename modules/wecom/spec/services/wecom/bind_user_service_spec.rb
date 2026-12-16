@@ -52,6 +52,14 @@ RSpec.describe Wecom::BindUserService do
     expect(member).not_to be_provisioned
   end
 
+  it "does not create an account on a blank manual binding form even when auto-creation is enabled" do
+    connection.update!(auto_create_users: true)
+    result = described_class.new(member, current_user: admin).call(email: " ")
+    expect(result).not_to be_success
+    expect(member.reload.user).to be_nil
+    expect(member.email).to eq("zhangsan@example.com")
+  end
+
   it "creates a new account using a real email supplied by the administrator" do
     result = described_class.new(member, current_user: admin).call(email: "new@example.com")
     expect(result).to be_success

@@ -59,7 +59,7 @@ module Wecom
 
     def synchronize_member!(attrs)
       member = update_member!(attrs)
-      provision!(member) if @connection.auto_create_users? && member.available? && member.user.nil?
+      ProvisionUserService.provision_automatically(member)
       reconcile!(member)
     end
 
@@ -70,11 +70,6 @@ module Wecom
       member.email = attrs[:email] if attrs[:email].present?
       member.save!
       member
-    end
-
-    def provision!(member)
-      result = ProvisionUserService.new(member).call
-      member.update!(provisioning_error: result.success? ? nil : result.message.truncate(255))
     end
 
     def reconcile!(member)

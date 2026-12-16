@@ -77,11 +77,113 @@ RSpec.describe Wecom::SyncService do
     expect(member.user.department.name).to eq("Company")
   end
 
-  it "keeps users without email pending rather than inventing addresses" do
-    employee.delete("email")
-    expect(synchronize).to be_success
-    expect(connection.members.first.user).to be_nil
-    expect(connection.members.first.provisioning_error).to include("email")
+  context "when WeCom omits the email" do
+    before { employee.delete("email") }
+
+    it "creates one passwordless account per identity, leaving the directory email empty" do
+      second = employee.merge("userid" => "other", "email" => " ")
+      allow(client).to receive(:members).with(2).and_return([employee, second])
+      expect(synchronize).to be_success
+      members = connection.members.order(:id)
+      expect(members.size).to eq(2)
+      expect(members.map { |m| m.user.mail }.uniq.size).to eq(2)
+      members.each do |member|
+        expect(member).to be_provisioned
+        expect(member.email).to be_nil
+        expect(member.provisioning_error).to be_nil
+        expect(member.user.mail).to match(/\Awecom_[a-f0-9]{32}@noemail\.invalid\z/)
+        expect(member.user).to be_active
+        expect(member.user).not_to be_admin
+        expect(member.user.current_password).to be_nil
+        expect(member.user.department).to eq(member.department.group)
+        expect(member.user.user_auth_provider_links.first.external_id).to eq(member.external_id)
+      end
+      previous = members.map { |m| [m.user_id, m.user.mail] }
+      expect { expect(described_class.new(connection, client:).call).to be_success }.not_to change(User, :count)
+      expect(members.reload.map { |m| [m.user_id, m.user.mail] }).to eq(previous)
+    end
+
+    it "updates only its own placeholder when a real address becomes available" do
+      expect(synchronize).to be_success
+      member = connection.members.first
+      user = member.user
+      employee["biz_mail"] = "work@example.com"
+      employee["email"] = "private@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload.mail).to eq("work@example.com")
+      expect(member.reload.user).to eq(user)
+      employee["biz_mail"] = "changed@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload.mail).to eq("work@example.com")
+    end
+
+    it "keeps a manually corrected address" do
+      expect(synchronize).to be_success
+      user = connection.members.first.user
+      user.update!(mail: "corrected@example.com")
+      employee["email"] = "later@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload.mail).to eq("corrected@example.com")
+    end
+
+    it "leaves an administrator's placeholder for manual correction" do
+      expect(synchronize).to be_success
+      member = connection.members.first
+      user = member.user
+      user.update!(admin: true)
+      employee["email"] = "later@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload.mail).to eq(member.placeholder_email)
+      expect(member.reload.provisioning_error).to eq(I18n.t("wecom.errors.email_manual_update"))
+    end
+
+    it "leaves a locked account and its placeholder unchanged" do
+      expect(synchronize).to be_success
+      member = connection.members.first
+      user = member.user
+      user.locked!
+      employee["email"] = "later@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload).to be_locked
+      expect(user.mail).to eq(member.placeholder_email)
+      expect(member.reload.provisioning_error).to eq(I18n.t("wecom.errors.email_manual_update"))
+    end
+
+    it "keeps the original binding if the new email belongs to another user" do
+      expect(synchronize).to be_success
+      member = connection.members.first
+      user = member.user
+      existing = create(:user)
+      employee["email"] = existing.mail
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(member.reload.user).to eq(user)
+      expect(member.provisioning_error).to be_present
+      expect(user.reload.mail).to end_with("@noemail.invalid")
+      expect(existing.reload.user_auth_provider_links).to be_empty
+      employee["email"] = "free@example.com"
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(user.reload.mail).to eq("free@example.com")
+      expect(member.reload.provisioning_error).to be_nil
+    end
+
+    it "does not bind a pre-existing account that uses the placeholder address" do
+      member = build(:wecom_member, connection:, external_id: employee.fetch("userid"))
+      existing = create(:user, mail: member.placeholder_email)
+      expect(synchronize).to be_success
+      expect(connection.members.first.user_id).to be_nil
+      expect(connection.members.first.provisioning_error).to be_present
+      expect(existing.reload.user_auth_provider_links).to be_empty
+    end
+
+    it "does not create accounts when disabled or when the employee is inactive" do
+      connection.update!(auto_create_users: false)
+      expect(synchronize).to be_success
+      expect(connection.members.first.user).to be_nil
+      employee["status"] = 2
+      connection.update!(auto_create_users: true)
+      expect(described_class.new(connection, client:).call).to be_success
+      expect(connection.members.first.user).to be_nil
+    end
   end
 
   it "never automatically links an existing account by email" do

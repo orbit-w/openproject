@@ -29,6 +29,8 @@
 
 module Wecom
   class ConnectionsController < ::ApplicationController
+    include PaginationHelper
+
     before_action :require_admin
     before_action :load_connection
 
@@ -36,7 +38,9 @@ module Wecom
     menu_item :wecom
 
     def show
-      load_directory
+      @tab = @connection.persisted? && params[:tab] == "directory" ? :directory : :settings
+      @feedback = inline_feedback
+      load_directory if @tab == :directory
     end
 
     def update
@@ -44,7 +48,6 @@ module Wecom
         flash[:notice] = I18n.t(:notice_successful_update)
         redirect_to wecom_connection_path, status: :see_other
       else
-        load_directory
         render :show, status: :unprocessable_content
       end
     end
@@ -53,19 +56,60 @@ module Wecom
       return render_404 unless @connection.persisted?
 
       SynchronizationJob.perform_later(manual: true)
-      flash[:notice] = I18n.t("wecom.sync_started")
+      flash[:_wecom_sync_queued] = true
+      redirect_to wecom_connection_path(tab: :directory), status: :see_other
+    end
+
+    def test_connection
+      return render_404 unless @connection.persisted?
+
+      check_application
       redirect_to wecom_connection_path, status: :see_other
     end
 
     private
 
+    def check_application
+      application = Client.new(@connection, cache: ActiveSupport::Cache::NullStore.new).application
+      show_application_status(application)
+    rescue Client::ApiError => e
+      flash[:error] = I18n.t("wecom.check.api_failed", code: e.code)
+    rescue Error, ActiveSupport::MessageEncryptor::InvalidMessage
+      flash[:error] = I18n.t("wecom.check.connection_failed")
+    end
+
+    def show_application_status(application)
+      if application["agentid"].to_s != @connection.agent_id
+        flash[:error] = I18n.t("wecom.check.wrong_agent")
+      elsif [1, "1", true].include?(application["close"])
+        flash[:error] = I18n.t("wecom.check.app_disabled")
+      else
+        flash[:notice] = I18n.t("wecom.check.app_verified")
+      end
+    end
+
     def load_connection
       @connection = Connection.current
     end
 
+    def inline_feedback
+      messages = flash.to_hash.slice("notice", "error").select { |_, message| message.is_a?(String) }
+      messages.each_key { |key| flash.delete(key) }
+      messages
+    end
+
     def load_directory
-      @departments = @connection.departments.includes(:group).order(:external_id)
-      @members = @connection.members.includes(:user, :department).order(:name).paginate(page: params[:page], per_page: 50)
+      @departments = @connection.departments.order(:external_id)
+      @members = paginate_within_bounds(@connection.members.includes(:user, :department).order(:name, :id))
+      @sync_error = sync_error_message if @connection.last_sync_error.present?
+    end
+
+    def sync_error_message
+      error = @connection.last_sync_error
+      code = error[/\AWeCom API error (-?\d+)\z/, 1]
+      return I18n.t("wecom.sync_api_failed", code:) if code
+
+      I18n.t("wecom.sync_failed", error:)
     end
 
     def connection_params

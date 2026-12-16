@@ -35,6 +35,15 @@ module Wecom
     API_ROOT = "https://qyapi.weixin.qq.com/cgi-bin/"
     TOKEN_ERRORS = [40014, 42001].freeze
 
+    class ApiError < Error
+      attr_reader :code
+
+      def initialize(code)
+        @code = code
+        super("WeCom API error #{code}")
+      end
+    end
+
     def initialize(connection, cache: Rails.cache)
       @connection = connection
       @cache = cache
@@ -54,6 +63,10 @@ module Wecom
 
     def member(userid)
       get("user/get", userid:)
+    end
+
+    def application
+      get("agent/get", agentid: @connection.agent_id)
     end
 
     private
@@ -113,7 +126,8 @@ module Wecom
 
     def check_response!(data)
       code = data.fetch("errcode", 0)
-      raise Error, "WeCom API error #{code.to_i}" unless code == 0
+      raise Error, "Invalid WeCom response" unless code.is_a?(Integer)
+      raise ApiError, code unless code.zero?
     end
   end
 end

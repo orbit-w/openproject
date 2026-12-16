@@ -99,6 +99,23 @@ RSpec.describe Interceptors::RemoveBlockedRecipients do
   end
 
   context "without a blocked domain configured" do
+    it "excludes placeholder addresses from every recipient field without dropping real recipients" do
+      mail.to = ["employee@NOEMAIL.invalid", "customer@example.com"]
+      mail.cc = "cc@noemail.invalid"
+      mail.bcc = "bcc@noemail.invalid"
+      intercept!
+      expect(mail.to).to eq(["customer@example.com"])
+      expect(mail.cc).to be_empty
+      expect(mail.bcc).to be_empty
+    end
+
+    it "cancels messages addressed only to a placeholder" do
+      mail.to = "employee@noemail.invalid"
+      intercept!
+      Interceptors::DoNotSendMailsWithoutRecipient.delivering_email(mail)
+      expect(mail.perform_deliveries).to be(false)
+    end
+
     it "leaves the mail untouched" do
       intercept!
 

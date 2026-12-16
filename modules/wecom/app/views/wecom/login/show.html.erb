@@ -2,8 +2,8 @@
 <div id="login-form" class="form -bordered">
   <h1><%= t("wecom.sign_in") %></h1>
   <p><%= t("account.omniauth_direct_login_redirecting") %></p>
-  <%= form_tag wecom_login_path, method: :post, authenticity_token: true,
-                                 data: { turbo: false, controller: "omniauth-direct-login" } do %>
+  <%= form_tag authorization_path, method: :post, authenticity_token: true,
+                                   data: { turbo: false, controller: "omniauth-direct-login" } do %>
     <%= hidden_field_tag :back_url, params[:back_url] %>
     <%= submit_tag t("account.omniauth_direct_login_continue"), class: "button -highlight" %>
   <% end %>

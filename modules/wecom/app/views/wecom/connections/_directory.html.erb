@@ -1,0 +1,70 @@
+<%#-- copyright
+OpenProject is an open source project management software.
+Copyright (C) the OpenProject GmbH
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 3.
+
+OpenProject is a fork of ChiliProject, which is a fork of Redmine. The copyright follows:
+Copyright (C) 2006-2013 Jean-Philippe Lang
+Copyright (C) 2010-2013 the ChiliProject Team
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+See COPYRIGHT and LICENSE files for more details.
+
+++#%>
+
+<%= render(Primer::Beta::Subhead.new) do |header| %>
+  <% header.with_heading(tag: :h2, size: :medium) { t("wecom.sync_status") } %>
+  <% header.with_actions do %>
+    <%= form_tag synchronize_wecom_connection_path, method: :post do %>
+      <%= render(Primer::Beta::Button.new(type: :submit, scheme: :primary)) do |button| %>
+        <% button.with_leading_visual_icon(icon: :sync) %>
+        <%= t("wecom.synchronize") %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% header.with_description { t("wecom.sync_hint") } %>
+<% end %>
+
+<p class="d-flex flex-wrap gap-2">
+  <strong><%= t("wecom.last_sync") %></strong>
+  <span><%= @connection.last_synced_at ? format_time(@connection.last_synced_at) : t("wecom.never") %></span>
+</p>
+<% if flash[:_wecom_sync_queued] %>
+  <%= render(Primer::Alpha::Banner.new(icon: :info, mb: 3)) { t("wecom.sync_started") } %>
+<% elsif @sync_error %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :danger, mb: 3)) { @sync_error } %>
+<% end %>
+
+<% if @departments.any? || @members.any? %>
+  <section class="mt-4">
+    <%= render(Primer::Beta::Heading.new(tag: :h2, font_size: 4, mb: 2, display: [:none, nil, :block])) { t("wecom.departments") } %>
+    <%= render Wecom::Departments::TableComponent.new(rows: @departments) %>
+  </section>
+
+  <section class="mt-4">
+    <%= render(Primer::Beta::Heading.new(tag: :h2, font_size: 4, mb: 2, display: [:none, nil, :block])) { t("wecom.members") } %>
+    <%= render Wecom::Members::TableComponent.new(rows: @members) %>
+  </section>
+<% elsif !flash[:_wecom_sync_queued] %>
+  <%=
+    render(Primer::Beta::Blankslate.new(border: true)) do |blank|
+      blank.with_visual_icon(icon: :organization, size: :medium)
+      blank.with_heading(tag: :h2) { t("wecom.empty_directory") }
+      blank.with_description { t("wecom.empty_directory_hint") }
+    end
+  %>
+<% end %>

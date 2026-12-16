@@ -65,6 +65,20 @@ module Wecom
       OpenProject::StaticRouting::StaticUrlHelpers.new.wecom_callback_url
     end
 
+    def callback_host
+      URI(callback_url).hostname.to_s.downcase
+    end
+
+    def local_callback?
+      host = callback_host
+      return true if host == "localhost" || host.end_with?(".localhost")
+      return false unless host.match?(/\A[\d.]+\z/) || host.include?(":")
+
+      IPAddr.new(host).loopback?
+    rescue IPAddr::InvalidAddressError
+      false
+    end
+
     def credential_fingerprint
       Digest::SHA256.hexdigest([corp_id, agent_id, encrypted_secret].join("\0"))
     end

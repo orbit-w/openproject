@@ -41,7 +41,7 @@ module Wecom
       result = bind_user
       if result.success?
         flash[:notice] = I18n.t(:notice_successful_update)
-        redirect_to wecom_connection_path, status: :see_other
+        redirect_to wecom_connection_path(tab: :directory), status: :see_other
       else
         flash.now[:error] = result.message
         render :edit, status: :unprocessable_content

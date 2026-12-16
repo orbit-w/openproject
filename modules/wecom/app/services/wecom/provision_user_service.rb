@@ -29,17 +29,29 @@
 
 module Wecom
   class ProvisionUserService
+    def self.provision_automatically(member, email: nil)
+      return unless member.auto_provision?
+
+      member.update!(email:) if email.present?
+      return if member.user_id && member.email.blank?
+
+      result = new(member).call
+      member.update!(provisioning_error: result.success? ? nil : result.message.truncate(255))
+    end
+
     def initialize(member)
       @member = member
     end
 
     def call
-      return ServiceResult.success(result: @member.user) if @member.user
       return failure("inactive") unless @member.available?
-      return failure("email_required") if @member.email.blank?
-      return failure("email_taken") if email_taken?
+      return update_placeholder if @member.user
 
-      create_user
+      mail = account_email
+      return failure("email_required") if mail.blank?
+      return failure("email_taken") if email_taken?(mail)
+
+      create_user(mail)
     rescue ActiveRecord::RecordInvalid, Error => e
       @member.reload
       ServiceResult.failure(message: e.message)
@@ -47,14 +59,30 @@ module Wecom
 
     private
 
-    def email_taken?
-      User.exists?(["LOWER(mail) = ?", @member.email.downcase])
+    def account_email
+      return @member.email if @member.email.present?
+
+      @member.placeholder_email if @member.connection.auto_create_users?
     end
 
-    def create_user
+    def email_taken?(email)
+      User.exists?(["LOWER(mail) = ?", email.strip.downcase])
+    end
+
+    def update_placeholder
+      user = @member.user.reload(lock: true)
+      mail = @member.email
+      return ServiceResult.success(result: user) unless @member.auto_provision? && mail.present?
+      return failure("email_manual_update") if user.admin? || !user.active?
+      return failure("email_conflict") if email_taken?(mail)
+
+      Users::UpdateService.new(user: User.system, model: user).call(mail:)
+    end
+
+    def create_user(mail)
       result = nil
       Member.transaction(requires_new: true) do
-        result = Users::CreateService.new(user: User.system).call(attributes)
+        result = Users::CreateService.new(user: User.system).call(attributes(mail))
         if result.success?
           @member.update!(user: result.result, provisioned: true, provisioning_error: nil)
           MembershipService.new(@member).call
@@ -63,13 +91,13 @@ module Wecom
       result
     end
 
-    def attributes
+    def attributes(mail)
       name = @member.name.split(/\s+/, 2)
       {
-        login: "wecom_#{Digest::SHA256.hexdigest([@member.connection.corp_id, @member.external_id].join(':'))[0, 32]}",
+        login: @member.account_login,
         firstname: name.first,
         lastname: name.second.presence || @member.external_id,
-        mail: @member.email,
+        mail:,
         status: User.statuses[:active],
         identity_url: @member.identity_url
       }
