@@ -44,56 +44,16 @@ OpenProject::Static::Homescreen.manage :blocks do |blocks|
       if: Proc.new { OpenProject::Configuration.show_community_links? }
     },
     {
-      name: "meetings"
-    },
-    {
       name: "my_account",
       if: Proc.new { User.current.logged? }
     },
     {
-      name: "news"
-    },
-    {
-      name: "community",
-      if: Proc.new { OpenProject::Configuration.show_community_links? }
-    },
-    {
       name: "administration",
       if: Proc.new { User.current.admin? }
-    },
-    {
-      name: "upsell",
-      if: Proc.new { !(EnterpriseToken.active? || EnterpriseToken.hide_banners?) || EnterpriseToken.trial_only? }
     }
   )
 end
 
 OpenProject::Static::Homescreen.manage :links do |links|
-  links.push(
-    {
-      label: :user_guides,
-      icon: "milestone",
-      url_key: :user_guides
-    },
-    {
-      label: :glossary,
-      icon: "op-glossar",
-      url_key: :glossary
-    },
-    {
-      label: :shortcuts,
-      icon: "op-shortcuts",
-      url_key: :shortcuts
-    },
-    {
-      label: :forums,
-      icon: "comment-discussion",
-      url_key: :forums
-    },
-    {
-      label: :impressum,
-      icon: "info",
-      url_key: :impressum
-    }
-  )
+  links << { label: :impressum, icon: "info", url_key: :impressum }
 end

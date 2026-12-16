@@ -41,7 +41,7 @@ module Homescreen
     end
 
     def render?
-      show_homescreen_links? && links.any?
+      show_homescreen_links? && links.any? { |link| LinkComponent.new(link:).render? }
     end
   end
 end

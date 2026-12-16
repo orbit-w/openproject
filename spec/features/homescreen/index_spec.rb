@@ -47,6 +47,17 @@ RSpec.describe "Homescreen", "index" do
     expect(page).to have_current_path(home_path)
   end
 
+  it "omits the My meetings and News widgets for signed-in users" do
+    login_as user
+    visit home_path
+
+    within ".widget-boxes" do
+      expect(page).to have_css("#grids-widgets-favorite-projects-box")
+      expect(page).to have_no_css("#meetings-widgets-meetings-box", visible: :all)
+      expect(page).to have_no_css("#grids-widgets-news-box", visible: :all)
+    end
+  end
+
   context "with a dynamic URL in the welcome text" do
     before do
       Setting.welcome_text = "With [a link to the public project]({{opSetting:base_url}}/projects/#{project.identifier})"
@@ -107,37 +118,51 @@ RSpec.describe "Homescreen", "index" do
     end
   end
 
-  describe "Enterprise Support Link" do
-    include_context "support links"
+  describe "Enterprise plans" do
+    it "omits the promotion and trial link for community administrators" do
+      login_as admin
+      visit home_path
 
-    context "on an Enterprise Edition" do
-      before do
-        allow(EnterpriseToken).to receive(:active?).and_return(true)
-      end
-
-      it "renders the correct link" do
-        login_as user
-        visit root_url
-        expect(page).to have_link(I18n.t(:label_enterprise_support),
-                                  href: support_link_as_enterprise)
+      within ".widget-boxes" do
+        expect(page).to have_no_css("#homescreen-blocks-upsell-box", visible: :all)
+        expect(page).to have_no_text(I18n.t("ee.upsell.plans_title"))
+        expect(page).to have_no_link(href: trial_dialog_enterprise_trial_path)
       end
     end
 
-    context "on a Community Edition" do
-      before do
-        allow(EnterpriseToken).to receive(:active?).and_return(false)
-      end
+    it "omits the promotion during a trial", :with_ee_trial do
+      login_as user
+      visit home_path
 
-      it "renders the correct link" do
-        login_as user
-        visit root_url
-        expect(page).to have_link(I18n.t(:label_enterprise_support),
-                                  href: support_link_as_community)
+      within ".widget-boxes" do
+        expect(page).to have_no_css("#homescreen-blocks-upsell-box", visible: :all)
       end
     end
   end
 
-  describe "Impressum (legal notice) link" do
+  describe "Community widget", with_config: { show_community_links: true } do
+    it "omits the widget while keeping new features" do
+      login_as user
+      visit home_path
+
+      within ".widget-boxes" do
+        expect(page).to have_css("#homescreen-blocks-new-features-box")
+        expect(page).to have_no_css("#homescreen-blocks-community-box", visible: :all)
+      end
+    end
+
+    it "also omits the widget for Enterprise administrators" do
+      allow(EnterpriseToken).to receive(:active?).and_return(true)
+      login_as admin
+      visit home_path
+
+      within ".widget-boxes" do
+        expect(page).to have_no_css("#homescreen-blocks-community-box", visible: :all)
+      end
+    end
+  end
+
+  describe "Homescreen links" do
     before do
       OpenProject::Static::Links.reset_cache
       login_as user
@@ -150,20 +175,19 @@ RSpec.describe "Homescreen", "index" do
 
     context "when impressum_link is set",
             with_config: { impressum_link: "https://example.com/impressum/" } do
-      it "renders the correct link" do
-        expect(page).to have_link(I18n.t("homescreen.links.impressum"),
-                                  href: OpenProject::Static::Links.url_for(:impressum))
+      it "shows only the configured legal notice" do
+        within ".homescreen--links" do
+          expect(page).to have_css("a", count: 1, visible: :all)
+          expect(page).to have_link(I18n.t("homescreen.links.impressum"), href: "https://example.com/impressum/")
+        end
       end
     end
 
     context "when impressum_link is not set",
             with_config: { impressum_link: nil } do
-      it "does not render the 'Legal notice' link" do
-        # Wait for page load before checking absence of impressum link
-        expect(page).to have_link(I18n.t("homescreen.links.blog"),
-                                  href: OpenProject::Static::Links.url_for(:blog))
-
-        expect(page).to have_no_link(I18n.t("homescreen.links.impressum"))
+      it "omits the entire link row" do
+        expect(page).to have_css(".widget-boxes")
+        expect(page).to have_no_css(".homescreen--links", visible: :all)
       end
     end
   end

@@ -43,7 +43,7 @@ module Homescreen
           { path: :user_guides },
           { path: :shortcuts },
           { path: :forums },
-          { path: EnterpriseToken.active? ? :enterprise_support : :enterprise_support_as_community },
+          ({ path: :enterprise_support } if EnterpriseToken.active?),
           { path: :website,
             label: I18n.t("label_openproject_website"),
             url_params: { utm_source: "unknown", utm_medium: "op-instance", utm_campaign: "website-home-screen" } },
@@ -59,7 +59,7 @@ module Homescreen
           { path: :roadmap },
           { path: :crowdin },
           { path: :api_docs }
-        ]
+        ].compact
       end
 
       def link_href(link)
