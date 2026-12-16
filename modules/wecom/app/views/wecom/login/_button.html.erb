@@ -1,0 +1,8 @@
+<% if Wecom::Connection.current.login_enabled? %>
+  <%= render Primer::Beta::Button.new(
+        tag: :a, href: wecom_login_path(back_url: params[:back_url]),
+        block: true, classes: "auth-provider", data: { turbo: false }
+      ) do %>
+    <%= t("wecom.sign_in") %>
+  <% end %>
+<% end %>

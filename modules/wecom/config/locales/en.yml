@@ -1,0 +1,56 @@
+en:
+  activerecord:
+    errors:
+      models:
+        wecom/connection:
+          attributes:
+            corp_id:
+              immutable: "cannot be changed after saving; existing bindings belong to this corporation"
+  wecom:
+    available: "Available"
+    bind: "Bind or create account"
+    bind_hint: "Enter an existing OpenProject user ID to bind it. Find the ID in Administration → Users. Clear any manually assigned department before binding."
+    callback_url: "Login callback URL"
+    departments: "Departments"
+    directory: "Organization synchronization"
+    email_hint: "Alternatively, leave the user ID blank and enter the member's real email to create an account. Existing accounts are never matched automatically by email or name."
+    errors:
+      account_required: "Your WeCom identity has no OpenProject account yet. Ask your administrator to bind or create an account."
+      already_bound: "This member already has a bound account."
+      authentication_failed: "WeCom authentication failed. Try again or contact your administrator to check the application's permissions and trusted IP."
+      department_conflict: "The account belongs to a department managed outside WeCom. Remove that department assignment before binding or synchronizing."
+      email_required: "WeCom did not provide an email. Bind an existing account or enter the member's real email."
+      email_taken: "An account with this email already exists. Bind it explicitly instead of creating another account."
+      inactive: "The WeCom member or OpenProject account is unavailable. Contact your administrator."
+      invalid_state: "This sign-in request has expired or is invalid. Please start sign-in again."
+      invalid_user: "Choose an active user who is not already bound to another WeCom member."
+      login_disabled: "WeCom sign-in is disabled."
+      not_a_member: "Only employees of the configured WeCom corporation can sign in."
+      not_synchronized: "Your WeCom member record is not available. Ask your administrator to synchronize the directory."
+      unauthorized: "Administrator access is required."
+    fields:
+      account: "OpenProject account"
+      agent_id: "Application ID (AgentID)"
+      auto_create_users: "Create accounts for active members with an available email"
+      corp_id: "Corporation ID (CorpID)"
+      department_id: "Department ID"
+      email: "Email for new account"
+      external_id: "WeCom UserID"
+      login_enabled: "Enable WeCom sign-in"
+      name: "Name"
+      parent_id: "Parent department ID"
+      secret: "Application secret"
+      status: "Status"
+      sync_enabled: "Synchronize automatically every 30 minutes"
+      user_id: "Existing OpenProject user ID"
+    last_sync: "Last successful synchronization"
+    members: "Members"
+    never: "Not synchronized yet"
+    secret_hint: "Leave blank to keep the saved secret. The secret is stored encrypted and is never displayed."
+    setup_hint: "Create a WeCom internal application, grant access to the required departments and members, and configure its trusted IP and callback domain."
+    sign_in: "Sign in with WeCom"
+    sync_hint: "Synchronization uses each member's main visible department. Existing accounts require explicit binding. Members without an email remain pending. Departments and members no longer returned are retained and marked unavailable."
+    sync_started: "Synchronization queued. Refresh this page to see the result."
+    synchronize: "Synchronize now"
+    title: "WeCom"
+    unavailable: "Unavailable"

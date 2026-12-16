@@ -235,6 +235,11 @@ PATH
     openproject-webhooks (1.0.0)
 
 PATH
+  remote: modules/wecom
+  specs:
+    openproject-wecom (1.0.0)
+
+PATH
   remote: modules/wikis
   specs:
     openproject-wikis (1.0.0)
@@ -1691,6 +1696,7 @@ DEPENDENCIES
   openproject-token (~> 8.17.0)
   openproject-two_factor_authentication!
   openproject-webhooks!
+  openproject-wecom!
   openproject-wikis!
   openproject-xls_export!
   opentelemetry-exporter-otlp (~> 0.37.0)
@@ -2102,6 +2108,7 @@ CHECKSUMS
   openproject-token (8.17.1) sha256=f4f10dd95ee288136c54bd716efbec92a99405ef3dce557900afe3f84a4ecd01
   openproject-two_factor_authentication (1.0.0)
   openproject-webhooks (1.0.0)
+  openproject-wecom (1.0.0)
   openproject-wikis (1.0.0)
   openproject-xls_export (1.0.0)
   openssl (4.0.2) sha256=1037ad2868ae58df9ad917891c0c0f9815a1172f6846d4bcdd508e4c2ee747c2

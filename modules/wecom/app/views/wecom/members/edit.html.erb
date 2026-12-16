@@ -1,0 +1,10 @@
+<% html_title t("wecom.title"), t("wecom.bind") %>
+<%= render Primer::OpenProject::PageHeader.new do |header| %>
+  <% header.with_title { t("wecom.bind") } %>
+  <% header.with_breadcrumbs([{ href: wecom_connection_path, text: t("wecom.title") }, t("wecom.bind")]) %>
+<% end %>
+<p><%= @member.name %> (<%= @member.external_id %>)</p>
+<%= primer_form_with(model: @member, url: wecom_member_path(@member), method: :patch) do |f| %>
+  <%= render Wecom::MemberForm.new(f) %>
+<% end %>
+<p><%= link_to t(:button_back), wecom_connection_path %></p>

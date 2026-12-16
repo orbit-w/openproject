@@ -1,0 +1,56 @@
+zh-CN:
+  activerecord:
+    errors:
+      models:
+        wecom/connection:
+          attributes:
+            corp_id:
+              immutable: "保存后不能修改，已有绑定属于当前企业"
+  wecom:
+    available: "可用"
+    bind: "绑定或创建账号"
+    bind_hint: "填写已有 OpenProject 用户 ID 来绑定账号。可在“管理 → 用户”中查找 ID。绑定前请先清除该账号手动设置的部门。"
+    callback_url: "登录回调地址"
+    departments: "部门"
+    directory: "组织架构同步"
+    email_hint: "或者留空用户 ID，填写员工的真实邮箱来创建新账号。系统不会根据邮箱或姓名自动合并已有账号。"
+    errors:
+      account_required: "你的企业微信身份还没有对应的 OpenProject 账号，请联系管理员绑定或创建账号。"
+      already_bound: "该员工已绑定账号。"
+      authentication_failed: "企业微信鉴权失败，请重试，或联系管理员检查应用权限和企业可信 IP。"
+      department_conflict: "该账号已归属其他来源维护的部门，请先移除原部门归属，再绑定或同步。"
+      email_required: "企业微信没有提供邮箱，请绑定已有账号，或者填写员工的真实邮箱。"
+      email_taken: "该邮箱已有账号，请手动绑定已有账号。"
+      inactive: "企业微信员工或 OpenProject 账号不可用，请联系管理员。"
+      invalid_state: "本次登录请求已过期或无效，请重新发起登录。"
+      invalid_user: "请选择一个已启用且没有绑定其他企业微信员工的账号。"
+      login_disabled: "企业微信登录已停用。"
+      not_a_member: "只有已配置企业的内部员工可以登录。"
+      not_synchronized: "尚无可用的员工同步记录，请联系管理员同步通讯录。"
+      unauthorized: "需要管理员权限。"
+    fields:
+      account: "OpenProject 账号"
+      agent_id: "应用 ID（AgentID）"
+      auto_create_users: "为已激活且提供邮箱的员工自动创建账号"
+      corp_id: "企业 ID（CorpID）"
+      department_id: "部门 ID"
+      email: "新账号邮箱"
+      external_id: "企业微信 UserID"
+      login_enabled: "启用企业微信登录"
+      name: "名称"
+      parent_id: "上级部门 ID"
+      secret: "应用密钥（Secret）"
+      status: "状态"
+      sync_enabled: "每 30 分钟自动同步"
+      user_id: "已有 OpenProject 用户 ID"
+    last_sync: "上次同步成功时间"
+    members: "员工"
+    never: "尚未同步"
+    secret_hint: "留空表示保留已保存的密钥。密钥加密保存，不会在页面中显示。"
+    setup_hint: "在企业微信后台创建自建应用，授权需要同步的部门和员工，并配置企业可信 IP、网页授权可信域名和登录回调域名。"
+    sign_in: "使用企业微信登录"
+    sync_hint: "按员工可见的主部门同步。已有账号需要手动绑定；缺少邮箱的员工保留为待处理。未再返回的部门和员工会保留记录并标记为不可用。"
+    sync_started: "同步任务已加入队列，刷新页面可查看结果。"
+    synchronize: "立即同步"
+    title: "企业微信"
+    unavailable: "不可用"
