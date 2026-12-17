@@ -30,10 +30,12 @@
 module Wikis::Admin
   class InternalProviderForm < ApplicationForm
     form do |f|
+      caption = I18n.t("wikis.admin.internal_provider_form.checkbox_caption") if OpenProject::Wikis.external_providers_visible?
+
       f.check_box(
         name: :enabled,
         label: I18n.t("wikis.admin.internal_provider_form.checkbox_label"),
-        caption: I18n.t("wikis.admin.internal_provider_form.checkbox_caption"),
+        caption:,
         disabled: model.configured_from_env?
       )
 

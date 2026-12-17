@@ -132,7 +132,7 @@ module Redmine::MenuManager::TopMenu::UserMenu
         ) do |list|
           list.with_divider
 
-          add_whats_new_user_menu_item list
+          add_whats_new_user_menu_item list unless OpenProject::Configuration.ee_hide_sidebar_upsells?
           add_lateral_user_menu_items list, link_items
         end
       end

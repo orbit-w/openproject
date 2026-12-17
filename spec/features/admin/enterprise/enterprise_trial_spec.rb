@@ -31,7 +31,7 @@ require "spec_helper"
 
 RSpec.describe "Enterprise trial management",
                :js,
-               :webmock do
+               :webmock, with_config: { ee_hide_sidebar_upsells: false } do
   include Redmine::I18n
 
   let(:admin) { create(:admin) }

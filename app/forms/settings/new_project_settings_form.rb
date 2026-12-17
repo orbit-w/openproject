@@ -38,16 +38,25 @@ module Settings
         name: :default_projects_wiki
       )
 
-      f.check_box(
-        name: :default_projects_internal_comments,
-        caption: I18n.t(:setting_default_projects_internal_comments_caption)
-      )
+      if OpenProject::Enterprise.show_feature_entry?(:internal_comments)
+        f.check_box(
+          name: :default_projects_internal_comments,
+          caption: I18n.t(:setting_default_projects_internal_comments_caption)
+        )
+      end
+
+      visible_modules, hidden_modules = project_modules
+      hidden_modules.each do |mod|
+        if Setting.default_projects_modules.include?(mod.to_s)
+          f.html_content { helpers.hidden_field_tag("settings[default_projects_modules][]", mod, id: nil) }
+        end
+      end
 
       f.check_box_group(
         name: :default_projects_modules,
         label: I18n.t(:setting_default_projects_modules)
       ) do |check_box_group|
-        OpenProject::AccessControl.available_project_modules(sorted: true).each do |m|
+        visible_modules.each do |m|
           check_box_group.check_box(
             value: m.to_s,
             label: I18n.t("project_module_#{m}", default: m.to_s.humanize),
@@ -67,6 +76,13 @@ module Settings
       end
 
       f.submit
+    end
+
+    def project_modules
+      OpenProject::AccessControl.available_project_modules(sorted: true).partition do |mod|
+        feature = OpenProject::AccessControl.module_enterprise_feature?(mod)
+        !feature || OpenProject::Enterprise.show_feature_entry?(feature)
+      end
     end
 
     # Adds the role options to the new_project_user_role_id select. Roles that pass the

@@ -488,7 +488,7 @@ module Settings
         default: false
       },
       ee_hide_sidebar_upsells: {
-        description: "Hide unavailable Enterprise features in the modules menu and global, project and notification sidebars.",
+        description: "Hide unavailable Enterprise features and promotional links throughout the user interface.",
         default: true,
         writable: false
       },

@@ -444,7 +444,13 @@ RSpec.describe "baseline rendering",
     end
   end
 
-  describe "without EE", with_ee: false do
+  it "keeps the table without a baseline promotion when unavailable", with_ee: false do
+    wp_table.visit!
+    wp_table.expect_work_package_listed wp_task
+    expect(page).to have_no_test_selector("baseline-button", visible: :all)
+  end
+
+  describe "without EE", with_config: { ee_hide_sidebar_upsells: false }, with_ee: false do
     it "disabled options" do
       wp_table.visit_query(query)
       baseline_modal.expect_closed

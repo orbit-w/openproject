@@ -376,6 +376,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
   menu.push :placeholder_users,
             { controller: "/placeholder_users" },
             if: ->(_) { !User.current.admin? && User.current.allowed_globally?(:manage_placeholder_user) },
+            enterprise_feature: "placeholder_users",
             caption: :label_placeholder_user_plural,
             icon: "people"
 
@@ -654,6 +655,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
   menu.push :settings_external_links,
             { controller: "/admin/settings/external_links_settings", action: :show },
             if: ->(_) { User.current.admin? },
+            enterprise_feature: "capture_external_links",
             caption: :label_external_links,
             parent: :settings
 
@@ -793,7 +795,10 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/enterprise_tokens", action: :index },
             caption: :label_enterprise_edition,
             icon: "op-enterprise-addons",
-            if: proc { User.current.admin? && OpenProject::Configuration.ee_manager_visible? }
+            if: proc {
+              User.current.admin? && OpenProject::Configuration.ee_manager_visible? &&
+                (!OpenProject::Configuration.ee_hide_sidebar_upsells? || EnterpriseToken.all_tokens.any?)
+            }
 
   menu.push :import,
             { controller: "/admin/import/jira", action: :index },
@@ -886,7 +891,10 @@ Redmine::MenuManager.map :project_menu do |menu|
     },
     project_custom_fields: { caption: :label_project_attributes_plural },
     creation_wizard: {
-      caption: :"settings.project_initiation_request.name.options.project_initiation_request"
+      caption: :"settings.project_initiation_request.name.options.project_initiation_request",
+      if: ->(project) {
+        project.project_creation_wizard_enabled || OpenProject::Enterprise.show_feature_entry?(:project_creation_wizard)
+      }
     },
     modules: { caption: :label_module_plural },
     template: { caption: :"projects.settings.template.menu_title" },
@@ -894,10 +902,11 @@ Redmine::MenuManager.map :project_menu do |menu|
     work_packages: {
       caption: :label_work_package_plural,
       if: ->(project) {
-        User.current.allowed_in_project?(:edit_project, project) ||
-          User.current.allowed_in_project?(%i[manage_types manage_project_variants], project) ||
+        User.current.allowed_in_project?(%i[manage_types manage_project_variants], project) ||
           User.current.allowed_in_project?(:manage_categories, project) ||
-          User.current.allowed_in_project?(:manage_work_package_custom_field_values, project)
+          User.current.allowed_in_project?(:manage_work_package_custom_field_values, project) ||
+          (User.current.allowed_in_project?(:edit_project, project) &&
+            OpenProject::Enterprise.show_feature_entry?(:internal_comments))
       }
     },
     work_packages_import: { caption: :"work_packages.import.menu_title" },

@@ -55,6 +55,7 @@ See COPYRIGHT and LICENSE files for more details.
       partial: "admin/settings/authentication_settings/passwords"
     }
   ]
+  tabs.reject! { |tab| tab_upsell?(tab) } if OpenProject::Configuration.ee_hide_sidebar_upsells?
 %>
 
 <%=

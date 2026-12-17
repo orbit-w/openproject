@@ -36,7 +36,13 @@ RSpec.describe Storages::Admin::StoragesController do
     login_as user
   end
 
-  describe "GET #upsell" do
+  it "returns bookmarks for unlicensed storage providers to the list" do
+    get :upsell
+
+    expect(response).to redirect_to(admin_settings_storages_path)
+  end
+
+  describe "GET #upsell", with_config: { ee_hide_sidebar_upsells: false } do
     it "renders the upsell page" do
       get :upsell
       expect(response).to be_successful

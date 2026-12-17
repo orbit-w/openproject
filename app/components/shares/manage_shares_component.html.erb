@@ -1,5 +1,5 @@
 <%=
-  if strategy.enterprise_feature
+  if strategy.enterprise_feature && !OpenProject::Configuration.ee_hide_sidebar_upsells?
     modal_content.with_row do
       render(EnterpriseEdition::BannerComponent.new(strategy.enterprise_feature))
     end

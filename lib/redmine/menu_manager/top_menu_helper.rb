@@ -87,6 +87,8 @@ module Redmine::MenuManager::TopMenuHelper
   end
 
   def render_top_menu_teaser
+    return if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
     if User.current.admin? && EnterpriseToken.trial_only?
       render(Primer::BaseComponent.new(tag: :div, classes: "op-app-menu--item hidden-for-mobile")) do
         render(EnterpriseEdition::BuyNowButtonComponent.new)
@@ -106,7 +108,7 @@ module Redmine::MenuManager::TopMenuHelper
     capture do
       concat render_top_menu_teaser
       concat render_quick_add_menu
-      concat render(Header::WhatsNewMenuComponent.new)
+      concat render(Header::WhatsNewMenuComponent.new) unless OpenProject::Configuration.ee_hide_sidebar_upsells?
       concat render_notification_top_menu_node
       concat render_help_top_menu_node
       concat render_user_top_menu_node

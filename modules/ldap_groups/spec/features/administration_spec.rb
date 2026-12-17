@@ -38,7 +38,7 @@ RSpec.describe "LDAP group sync administration spec", :js do
   end
 
   context "without EE" do
-    it "shows upsell" do
+    it "shows upsell", with_config: { ee_hide_sidebar_upsells: false } do
       expect(page).to have_enterprise_banner(:premium)
     end
   end

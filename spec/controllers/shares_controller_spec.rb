@@ -198,7 +198,7 @@ RSpec.describe SharesController do
         allow(EnterpriseEdition::BannerComponent).to receive(:new).and_call_original
       end
 
-      it "renders the upsell component" do
+      it "renders the upsell component", with_config: { ee_hide_sidebar_upsells: false } do
         make_request
         expect(response).to have_http_status(:ok)
         expect(EnterpriseEdition::BannerComponent).to have_received(:new)
@@ -232,7 +232,7 @@ RSpec.describe SharesController do
         allow(EnterpriseEdition::BannerComponent).to receive(:new).and_call_original
       end
 
-      it "renders a banner component" do
+      it "renders a banner component", with_config: { ee_hide_sidebar_upsells: false } do
         make_request
         expect(response).to have_http_status(:ok)
         expect(EnterpriseEdition::BannerComponent).to have_received(:new)

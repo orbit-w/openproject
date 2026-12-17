@@ -35,7 +35,7 @@ module AdminHelper
 
     if OpenProject::FeatureDecisions.llm_connection_active?
       routes.llm_connection_path
-    elsif OpenProject::FeatureDecisions.ai_text_actions_active?
+    elsif OpenProject::FeatureDecisions.ai_text_actions_active? && OpenProject::Enterprise.show_feature_entry?(:text_assistant)
       routes.admin_text_actions_path
     else
       routes.mcp_configurations_path

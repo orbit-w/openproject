@@ -64,7 +64,7 @@ See COPYRIGHT and LICENSE files for more details.
   <div data-admin--roles-target="globalPermissions"
        hidden>
     <%= render partial: "permissions",
-               locals: { permissions: grouped_setable_permissions(GlobalRole.new), role: role, show_global_role: true } %>
+               locals: { permissions: grouped_setable_permissions(GlobalRole.new, granted: role.permissions), role: role, show_global_role: true } %>
   </div>
   <div data-admin--roles-target="memberPermissions"
        hidden>

@@ -95,7 +95,7 @@ RSpec.describe "Homescreen", "index" do
     end
   end
 
-  describe "New features teaser", :js do
+  describe "New features teaser", :js, with_config: { ee_hide_sidebar_upsells: false } do
     let(:release) { WhatsNew::Release.new(major: 18, minor: 0) }
     let(:feature) do
       WhatsNew::Release::Item.new(key: "line_0", title: "Type variants",
@@ -141,12 +141,12 @@ RSpec.describe "Homescreen", "index" do
   end
 
   describe "Community widget", with_config: { show_community_links: true } do
-    it "omits the widget while keeping new features" do
+    it "omits both promotional widgets" do
       login_as user
       visit home_path
 
       within ".widget-boxes" do
-        expect(page).to have_css("#homescreen-blocks-new-features-box")
+        expect(page).to have_no_css("#homescreen-blocks-new-features-box", visible: :all)
         expect(page).to have_no_css("#homescreen-blocks-community-box", visible: :all)
       end
     end

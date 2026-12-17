@@ -32,6 +32,8 @@ module CustomFields
     extend ActiveSupport::Concern
 
     included do
+      before_action :redirect_unavailable_format, only: :new # rubocop:disable Rails/LexicallyScopedActionFilter
+
       def create # rubocop:disable Metrics/AbcSize
         call = ::CustomFields::CreateService
           .new(user: current_user)
@@ -140,6 +142,13 @@ module CustomFields
       end
 
       private
+
+      def redirect_unavailable_format
+        return unless OpenProject::Configuration.ee_hide_sidebar_upsells?
+
+        format = OpenProject::CustomFieldFormat.find_by(name: params[:field_format])
+        redirect_to action: :index if format && !format.enterprise_feature_allowed?
+      end
 
       def update_path(tab)
         if tab == :list_items

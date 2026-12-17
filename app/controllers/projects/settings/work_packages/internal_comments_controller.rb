@@ -30,6 +30,8 @@
 class Projects::Settings::WorkPackages::InternalCommentsController < Projects::SettingsController
   menu_item :settings_work_packages
 
+  redirect_hidden_upsell(:internal_comments, only: :show) { project_settings_work_packages_path(@project) }
+
   def update
     enabled = ActiveRecord::Type::Boolean.new.cast(expected_params[:enabled_internal_comments])
     result = Projects::UpdateService

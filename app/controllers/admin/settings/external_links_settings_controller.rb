@@ -30,5 +30,6 @@
 module Admin::Settings
   class ExternalLinksSettingsController < ::Admin::SettingsController
     menu_item :settings_external_links
+    redirect_admin_upsell :capture_external_links, only: :show
   end
 end

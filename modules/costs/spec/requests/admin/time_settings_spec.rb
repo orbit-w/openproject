@@ -40,7 +40,16 @@ RSpec.describe "Time settings",
 
   describe "GET /admin/time" do
     context "without an Enterprise token" do
-      it "disables the restriction fields" do
+      it "keeps start and end times editable without promoting restrictions" do
+        get "/admin/time"
+
+        expect(page).to have_field("allow_tracking_start_and_end_times", disabled: false)
+        expect(page).to have_no_field("enforce_tracking_start_and_end_times", disabled: :all)
+        expect(page).to have_no_field("time_entries_max_hours_per_entry", disabled: :all)
+        expect(page).to have_no_test_selector("op-enterprise-banner")
+      end
+
+      it "disables the restriction fields when upsells are shown", with_config: { ee_hide_sidebar_upsells: false } do
         get "/admin/time"
 
         expect(response).to have_http_status(:success)

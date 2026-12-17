@@ -32,6 +32,7 @@ module Admin
     include OpTurbo::ComponentStream
 
     before_action :require_admin
+    redirect_admin_upsell :scim_api, only: :index
 
     menu_item :scim_clients
 

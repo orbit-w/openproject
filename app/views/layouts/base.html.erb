@@ -127,7 +127,7 @@ See COPYRIGHT and LICENSE files for more details.
           <%= main_menu %>
           <%= content_for :main_menu %>
           <%= call_hook :view_layouts_base_main_menu %>
-          <%= render(EnterpriseEdition::TrialTeaserComponent.new) %>
+          <%= render(EnterpriseEdition::TrialTeaserComponent.new) unless OpenProject::Configuration.ee_hide_sidebar_upsells? %>
           <!-- Sidebar -->
           <div id="sidebar" data-menus--main-target="sidebar">
             <%= content_for :sidebar %>

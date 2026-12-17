@@ -143,7 +143,15 @@ RSpec.describe "Attachments virus scanning",
   end
 
   describe "without ee" do
-    it "renders upsell" do
+    it "hides the tab and redirects old links" do
+      get admin_settings_attachments_path
+      expect(page).to have_no_link(href: admin_settings_virus_scanning_path)
+
+      get admin_settings_virus_scanning_path
+      expect(response).to redirect_to(admin_index_path)
+    end
+
+    it "renders upsell", with_config: { ee_hide_sidebar_upsells: false } do
       get "/admin/settings/virus_scanning"
       expect(response.body).to have_text "Virus scanning"
       expect(response.body).to have_text "Available starting with the Corporate enterprise plan."

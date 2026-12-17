@@ -109,7 +109,12 @@ RSpec.describe Grids::Widgets::Subitems, type: :component do
     context "for a portfolio" do
       let(:project) { build_stubbed(:project, workspace_type: :portfolio) }
 
-      it "shows both add project and add program menu items" do
+      it "only offers creating a project without portfolio management" do
+        expect(rendered_component).to have_link "Project", href: new_project_path(parent_id: project.id)
+        expect(rendered_component).to have_no_link "Program"
+      end
+
+      it "shows both add project and add program menu items", with_ee: %i[portfolio_management] do
         expect(rendered_component).to have_link "Project", href: new_project_path(parent_id: project.id)
         expect(rendered_component).to have_link "Program", href: new_program_path(parent_id: project.id)
       end

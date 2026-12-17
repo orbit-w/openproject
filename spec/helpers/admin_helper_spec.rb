@@ -37,7 +37,11 @@ RSpec.describe AdminHelper do
     end
 
     context "with only text actions active", with_flag: { llm_connection: false, ai_text_actions: true } do
-      it { is_expected.to eq("/admin/text_actions") }
+      it { is_expected.to eq("/admin/mcp_configurations") }
+
+      it "opens text actions when licensed", with_ee: [:text_assistant] do
+        expect(path).to eq("/admin/text_actions")
+      end
     end
 
     context "with no flag active", with_flag: { llm_connection: false, ai_text_actions: false } do
@@ -55,7 +59,11 @@ RSpec.describe AdminHelper do
     end
 
     context "with only text actions active", with_flag: { llm_connection: false, ai_text_actions: true } do
-      it { is_expected.to eq("/admin/text_actions") }
+      it { is_expected.to eq("/admin/mcp_configurations") }
+
+      it "opens text actions when licensed", with_ee: [:text_assistant] do
+        expect(url).to eq("/admin/text_actions")
+      end
     end
 
     context "with no flag active", with_flag: { llm_connection: false, ai_text_actions: false } do

@@ -97,7 +97,7 @@ RSpec.describe "Programs",
     end
   end
 
-  context "without enterprise feature enabled", with_ee: [] do
+  context "without enterprise feature enabled", with_config: { ee_hide_sidebar_upsells: false }, with_ee: [] do
     it "shows enterprise banner instead of the form" do
       projects_page.visit!
       projects_page.create_new_workspace :program

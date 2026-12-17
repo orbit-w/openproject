@@ -236,6 +236,7 @@ module ApplicationHelper
       css << "ee-banners-hidden"
     end
 
+    css << "ee-upsells-hidden" if OpenProject::Configuration.ee_hide_sidebar_upsells?
     css << "env-#{Rails.env}"
 
     # Add browser specific classes to aid css fixes

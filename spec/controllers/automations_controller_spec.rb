@@ -101,8 +101,8 @@ RSpec.describe AutomationsController, with_ee: %i[custom_actions] do
         call
       end
 
-      it "renders ok" do
-        expect(response.response_code).to be 200
+      it "redirects a bookmark to administration" do
+        expect(response).to redirect_to(admin_index_path)
       end
     end
 

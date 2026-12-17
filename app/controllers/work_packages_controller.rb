@@ -195,6 +195,8 @@ class WorkPackagesController < ApplicationController
   end
 
   def share_upsell
+    return redirect_to work_packages_path if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
     render :share_upsell,
            locals: { menu_name: project_or_global_menu }
   end

@@ -110,9 +110,16 @@ module WorkPackageTypes
       end
       private_class_method :token_to_hash
 
+      def show_subject_configuration?
+        pattern.present? || subject_configuration == :generated ||
+          OpenProject::Enterprise.show_feature_entry?(:work_package_subject_generation)
+      end
+
       # Wiring for the Stimulus controller that toggles the pattern input as the
       # subject configuration changes. Both hosts attach it to their form element.
       def stimulus_data
+        return {} unless show_subject_configuration?
+
         {
           controller: "admin--subject-configuration",
           admin__subject_configuration_hide_pattern_input_value: subject_configuration == :manual

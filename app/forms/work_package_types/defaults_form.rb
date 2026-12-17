@@ -40,6 +40,8 @@ module WorkPackageTypes
         rich_text_options: { showAttachments: false }
       )
 
+      next unless model.show_subject_configuration?
+
       if show_enterprise_banner?
         subject_form.html_content do
           render(EnterpriseEdition::BannerComponent.new(:work_package_subject_generation))

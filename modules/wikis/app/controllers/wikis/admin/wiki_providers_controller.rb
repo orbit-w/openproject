@@ -42,6 +42,8 @@ module Wikis
       menu_item :external_wiki_providers
 
       def index
+        return redirect_to admin_settings_internal_wiki_provider_path unless OpenProject::Wikis.external_providers_visible?
+
         @wiki_providers = editable_wiki_providers
       end
 
@@ -175,7 +177,7 @@ module Wikis
       end
 
       def editable_wiki_providers
-        Wikis::Provider.visible.where.not(type: InternalProvider.sti_name)
+        Wikis::Provider.visible.external
       end
     end
   end

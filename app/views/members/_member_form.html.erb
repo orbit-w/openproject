@@ -140,7 +140,7 @@ See COPYRIGHT and LICENSE files for more details.
     %>
       <%=
         link_translate(
-          "warning_user_limit_reached#{'_admin_html' if current_user.admin?}",
+          "warning_user_limit_reached#{'_admin_html' if current_user.admin? && !OpenProject::Configuration.ee_hide_sidebar_upsells?}",
           links: { upgrade_url: OpenProject::Enterprise.upgrade_url }
         )
       %>

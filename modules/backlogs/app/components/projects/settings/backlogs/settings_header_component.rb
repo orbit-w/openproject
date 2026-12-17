@@ -67,6 +67,7 @@ module Projects
 
         def sharing_tab
           return unless User.current.allowed_in_project?(:share_sprint, project)
+          return if project.not_sharing_sprints? && !OpenProject::Enterprise.show_feature_entry?(:sprint_sharing)
 
           {
             key: :sharing,
@@ -77,6 +78,7 @@ module Projects
 
         def multiple_active_sprints_tab
           return unless User.current.allowed_in_project?(:share_sprint, project)
+          return unless OpenProject::Enterprise.show_feature_entry?(:multiple_active_sprints)
 
           {
             key: :multiple_active_sprints,

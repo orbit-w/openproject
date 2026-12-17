@@ -32,6 +32,7 @@ class PlaceholderUsersController < ApplicationController
 
   layout "admin"
   before_action :authorize_global, except: %i[show]
+  redirect_admin_upsell :placeholder_users, only: :index
   no_authorization_required! :show
 
   before_action :find_placeholder_user, only: %i[show

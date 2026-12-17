@@ -15,9 +15,8 @@
             <wp-create-button [fullView]="true" />
           </li>
           @if (displayShareButton$ | async) {
-            <li class="toolbar-item"
-              >
-              <wp-share-button [workPackage]="workPackage" />
+            <li class="toolbar-item">
+              <wp-share-button class="toolbar-button-group" [workPackage]="workPackage" />
             </li>
           }
           @if (displayTimerButton) {

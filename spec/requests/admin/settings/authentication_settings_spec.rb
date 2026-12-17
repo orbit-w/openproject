@@ -38,6 +38,39 @@ RSpec.describe "Authentication Settings",
     login_as(admin)
   end
 
+  describe "authentication navigation" do
+    let(:sidebar_items) do
+      response.parsed_body.css("#main-menu [data-name='authentication'] li[data-name]").pluck("data-name")
+    end
+    let(:enterprise_items) { %w[plugin_openid_connect plugin_saml plugin_ldap_groups plugin_ldap_departments scim_clients] }
+    let(:sso_path) { admin_settings_authentication_path(tab: :sso) }
+
+    it "hides unavailable features and falls back to login for a bookmarked SSO tab" do
+      get sso_path
+
+      expect(sidebar_items).to include("authentication_settings", "oauth_applications", "ldap_authentication",
+                                       "two_factor_authentication", "wecom", "plugin_recaptcha")
+      expect(sidebar_items & enterprise_items).to be_empty
+      expect(page).to have_no_link(href: sso_path)
+      expect(page).to have_css("#tab-content-login form[action='#{admin_settings_authentication_path(tab: :login)}']")
+    end
+
+    it "keeps only the licensed providers and their SSO settings", with_ee: %i[sso_auth_providers] do
+      get sso_path
+
+      expect(sidebar_items & enterprise_items).to contain_exactly("plugin_openid_connect", "plugin_saml")
+      expect(page).to have_link(href: sso_path)
+      expect(page).to have_css("#tab-content-sso")
+    end
+
+    it "can restore the unavailable items and SSO tab", with_config: { ee_hide_sidebar_upsells: false } do
+      get admin_settings_authentication_path
+
+      expect(sidebar_items).to include(*enterprise_items)
+      expect(page).to have_css("a[href='#{sso_path}'] .upsell-colored")
+    end
+  end
+
   describe "GET /admin/settings/authentication?tab=passwords" do
     context "with password login enabled" do
       before do

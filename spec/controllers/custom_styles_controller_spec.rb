@@ -51,8 +51,8 @@ RSpec.describe CustomStylesController do
           allow(EnterpriseToken).to receive(:active_tokens).and_return([])
         end
 
-        it "renders show" do
-          expect(subject).to redirect_to action: :show, tab: "interface"
+        it "redirects to administration" do
+          expect(subject).to redirect_to(admin_index_path)
         end
       end
     end

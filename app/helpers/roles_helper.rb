@@ -28,6 +28,21 @@
 #++
 
 module RolesHelper
+  # Individual add-ons within otherwise available modules.
+  ENTERPRISE_PERMISSIONS = {
+    add_portfolios: :portfolio_management,
+    add_programs: :portfolio_management,
+    manage_placeholder_user: :placeholder_users,
+    view_internal_comments: :internal_comments,
+    add_internal_comments: :internal_comments,
+    edit_own_internal_comments: :internal_comments,
+    edit_others_internal_comments: :internal_comments,
+    share_work_packages: :work_package_sharing,
+    view_shared_work_packages: :work_package_sharing,
+    share_sprint: :sprint_sharing,
+    manage_work_package_custom_field_values: :project_specific_list_values
+  }.freeze
+
   def setable_permissions(role)
     # Use the base contract for now as we are only interested in the settable permissions
     # which do not differentiate.
@@ -36,14 +51,24 @@ module RolesHelper
     contract.assignable_permissions
   end
 
-  def grouped_setable_permissions(role)
-    group_permissions_by_module(setable_permissions(role))
+  def grouped_setable_permissions(role, granted: role.permissions)
+    group_permissions_by_module(setable_permissions(role), granted:)
   end
 
-  def group_permissions_by_module(perms)
+  def group_permissions_by_module(perms, granted: nil)
     enabled_module_names = ::OpenProject::AccessControl.sorted_module_names(include_disabled: false)
+    perms = perms.select { |permission| show_role_permission?(permission, granted) } if granted
     perms.group_by { |p| p.project_module.to_s }
          .slice(*enabled_module_names)
+  end
+
+  # Keep existing grants visible so an administrator can review and revoke them.
+  def show_role_permission?(permission, granted)
+    return true if granted.include?(permission.name) || !OpenProject::Configuration.ee_hide_sidebar_upsells?
+
+    feature = ENTERPRISE_PERMISSIONS[permission.name] ||
+              OpenProject::AccessControl.module_enterprise_feature?(permission.project_module)
+    !feature || EnterpriseToken.allows_to?(feature)
   end
 
   def permission_header_for_project_module(mod)

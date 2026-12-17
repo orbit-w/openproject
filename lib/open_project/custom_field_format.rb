@@ -132,6 +132,14 @@ module OpenProject
         filter_for_class_name(available, class_name)
       end
 
+      def selectable_for_class_name(class_name)
+        if OpenProject::Configuration.ee_hide_sidebar_upsells?
+          available_for_class_name(class_name)
+        else
+          enabled_for_class_name(class_name)
+        end
+      end
+
       private
 
       def filter_for_class_name(list, class_name)

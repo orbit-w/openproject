@@ -144,8 +144,8 @@ RSpec.describe "Sprint report page", :js, with_flag: :sprint_reports do
 
       it_behaves_like "sprint report widgets"
 
-      it "closes the report with an upsell for the widgets that are missing" do
-        expect(page).to have_test_selector("op-enterprise-banner", text: "Full sprint report")
+      it "omits the promotion for unavailable widgets" do
+        expect(page).to have_no_test_selector("op-enterprise-banner")
       end
     end
 

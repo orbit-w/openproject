@@ -112,7 +112,7 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_portfolios] }
 
       context "without enterprise feature enabled", with_ee: [] do
-        include_examples "renders add button directly", :portfolio, upsell: true
+        include_examples "renders no buttons"
       end
 
       context "with enterprise feature enabled", with_ee: :portfolio_management do
@@ -124,7 +124,7 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_programs] }
 
       context "without enterprise feature enabled", with_ee: [] do
-        include_examples "renders add button directly", :program, upsell: true
+        include_examples "renders no buttons"
       end
 
       context "with enterprise feature enabled", with_ee: :portfolio_management do
@@ -146,7 +146,7 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_project add_programs] }
 
       context "without enterprise feature enabled", with_ee: [] do
-        include_examples "renders add buttons in a pulldown", %i[program project], upsell: %i[program]
+        include_examples "renders add button directly", :project, upsell: false
       end
 
       context "with enterprise feature enabled", with_ee: :portfolio_management do
@@ -158,7 +158,11 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_project add_portfolios add_programs] }
 
       context "without enterprise feature enabled", with_ee: [] do
-        include_examples "renders add buttons in a pulldown", workspace_types, upsell: %i[portfolio program]
+        include_examples "renders add button directly", :project, upsell: false
+
+        context "when promotions are enabled", with_config: { ee_hide_sidebar_upsells: false } do
+          include_examples "renders add buttons in a pulldown", workspace_types, upsell: %i[portfolio program]
+        end
       end
 
       context "with enterprise feature enabled", with_ee: :portfolio_management do

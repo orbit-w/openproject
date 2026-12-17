@@ -41,14 +41,7 @@ class AdminController < ApplicationController
   menu_item :admin_overview, only: [:index]
 
   def index
-    @menu_nodes = Redmine::MenuManager.items(:admin_menu).children.reject do |node|
-      name = node.name
-      condition = node.condition
-
-      name === :admin_overview ||
-        (condition && !condition.call(nil)) ||
-        hidden_admin_menu_items.include?(name.to_s)
-    end
+    @menu_nodes = helpers.first_level_menu_items_for(:admin_menu).reject { |node| node.name == :admin_overview }
 
     if @menu_nodes.count == 1
       redirect_to @menu_nodes.first.url
@@ -126,10 +119,6 @@ class AdminController < ApplicationController
 
   def using_smtp?
     ActionMailer::Base.delivery_method == :smtp
-  end
-
-  def hidden_admin_menu_items
-    OpenProject::Configuration.hidden_menu_items[:admin_menu.to_s] || []
   end
 
   def plaintext_extraction_checks

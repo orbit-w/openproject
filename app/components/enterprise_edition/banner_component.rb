@@ -164,6 +164,7 @@ module EnterpriseEdition
     end
 
     def render?
+      return false if OpenProject::Configuration.ee_hide_sidebar_upsells?
       return true if @show_always
       return false if dismissed?
       return true if feature_available? && trial_feature?

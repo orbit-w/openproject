@@ -44,6 +44,8 @@ class ProjectsController < ApplicationController
   before_action :find_optional_parent, only: :new
   before_action :find_optional_template, only: %i[new create]
 
+  redirect_hidden_upsell(:portfolio_management, only: :new, if: :portfolio_management_feature_required?) { projects_path }
+
   no_authorization_required! :index
   authorization_checked! :list_row_menu
 

@@ -30,6 +30,8 @@
 module Homescreen
   module Blocks
     class Community < Grids::WidgetComponent
+      PROMOTIONAL_LINKS = %i[website newsletter blog roadmap crowdin].freeze
+
       def title
         I18n.t(:"homescreen.blocks.community")
       end
@@ -59,7 +61,9 @@ module Homescreen
           { path: :roadmap },
           { path: :crowdin },
           { path: :api_docs }
-        ].compact
+        ].compact.reject do |link|
+          OpenProject::Configuration.ee_hide_sidebar_upsells? && PROMOTIONAL_LINKS.include?(link[:path])
+        end
       end
 
       def link_href(link)

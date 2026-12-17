@@ -57,7 +57,7 @@ RSpec.describe "Backlogs project settings multiple active sprints", :js do
   end
 
   context "without an enterprise token for multiple_active_sprints" do
-    it "renders an enterprise banner instead of the toggle" do
+    it "renders an enterprise banner instead of the toggle", with_config: { ee_hide_sidebar_upsells: false } do
       visit project_settings_backlog_multiple_active_sprints_path(project)
 
       expect(page).to have_css(".op-enterprise-banner")

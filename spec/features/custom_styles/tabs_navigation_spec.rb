@@ -32,7 +32,7 @@ require "spec_helper"
 RSpec.describe "Tabs navigation and content switching on the admin/design page" do
   shared_let(:admin) { create(:admin) }
 
-  context "without EE token", with_ee: false do
+  context "without EE token", with_config: { ee_hide_sidebar_upsells: false }, with_ee: false do
     before do
       login_as(admin)
       visit custom_style_path(tab: "interface")

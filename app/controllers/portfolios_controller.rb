@@ -38,6 +38,8 @@ class PortfoliosController < ProjectsController
   before_action :set_default_query, only: %i[index] # Must be called before `load_query_or_deny_access`
   before_action :load_query_or_deny_access, only: %i[index]
 
+  redirect_hidden_upsell(:portfolio_management, only: :index) { projects_path }
+
   current_menu_item :index do
     :portfolios
   end

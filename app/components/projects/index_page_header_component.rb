@@ -106,7 +106,7 @@ class Projects::IndexPageHeaderComponent < ApplicationComponent
   end
 
   def can_access_shares?
-    query.persisted?
+    query.persisted? && (OpenProject::Enterprise.show_feature_entry?(:project_list_sharing) || query.members.exists?)
   end
 
   def can_toggle_favorite? = query.persisted?

@@ -75,23 +75,25 @@ module Statuses
         caption: I18n.t("statuses.edit.status_default_text"),
         data: {
           "admin--statuses-target": "isDefaultCheckbox",
-          action: "admin--statuses#updateReadonlyCheckboxDisabledState"
+          action: ("admin--statuses#updateReadonlyCheckboxDisabledState" if show_readonly?)
         }
       )
 
-      status_form.check_box(
-        label: attribute_name(:is_readonly),
-        name: :is_readonly,
-        disabled: readonly_disabled?,
-        caption: helpers.t("statuses.edit.status_readonly_html"),
-        data: {
-          "admin--statuses-target": "isReadonlyCheckbox",
-          restricted: readonly_work_packages_restricted?
-        }
-      )
+      if show_readonly?
+        status_form.check_box(
+          label: attribute_name(:is_readonly),
+          name: :is_readonly,
+          disabled: readonly_disabled?,
+          caption: helpers.t("statuses.edit.status_readonly_html"),
+          data: {
+            "admin--statuses-target": "isReadonlyCheckbox",
+            restricted: readonly_work_packages_restricted?
+          }
+        )
 
-      status_form.html_content do
-        render(EnterpriseEdition::BannerComponent.new(:readonly_work_packages))
+        status_form.html_content do
+          render(EnterpriseEdition::BannerComponent.new(:readonly_work_packages))
+        end
       end
 
       status_form.check_box(
@@ -125,6 +127,10 @@ module Statuses
 
     def already_default_status?
       status.is_default_was == true
+    end
+
+    def show_readonly?
+      OpenProject::Enterprise.show_feature_entry?(:readonly_work_packages)
     end
 
     def readonly_disabled?

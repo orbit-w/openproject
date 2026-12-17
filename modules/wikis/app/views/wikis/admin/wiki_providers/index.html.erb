@@ -61,7 +61,7 @@ See COPYRIGHT and LICENSE files for more details.
   <% end %>
 <% end %>
 
-<% unless @ee_token_allows_wiki_integration %>
+<% unless @ee_token_allows_wiki_integration || OpenProject::Configuration.ee_hide_sidebar_upsells? %>
   <%= render EnterpriseEdition::BannerComponent.new(
         :xwiki_integration,
         variant: :large,

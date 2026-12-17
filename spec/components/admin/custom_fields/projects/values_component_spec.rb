@@ -347,7 +347,7 @@ RSpec.describe Admin::CustomFields::Projects::ValuesComponent, type: :component 
     let(:option) { custom_field.custom_options.first }
 
     it "shows the values without allowing to change them" do
-      expect(rendered).to have_text(I18n.t("ee.upsell.project_specific_list_values.description"))
+      expect(rendered).to have_no_text(I18n.t("ee.upsell.project_specific_list_values.description"))
       expect(rendered).to have_no_link(I18n.t("custom_fields.admin.projects.enable_all"))
       expect(rendered).to have_no_link(I18n.t("custom_fields.admin.projects.disable_all"))
       expect(row.call(option).css("toggle-switch button[disabled]")).to be_present

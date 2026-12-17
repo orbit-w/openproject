@@ -32,6 +32,7 @@ module Admin::Settings
     menu_item :attachments
 
     before_action :check_available
+    redirect_admin_upsell :virus_scanning, only: :show
     before_action :require_ee, except: :show # rubocop:disable Rails/LexicallyScopedActionFilter
     before_action :check_clamav, only: %i[update], if: -> { scan_enabled? }
 

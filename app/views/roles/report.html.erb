@@ -46,7 +46,7 @@ See COPYRIGHT and LICENSE files for more details.
 <%= primer_form_with(url: roles_path, method: :put, id: "permissions_form") do |f| %>
   <%= hidden_field_tag "permissions[0]", "", id: nil %>
 
-  <% group_permissions_by_module(@permissions).each do |mod, mod_permissions| %>
+  <% group_permissions_by_module(@permissions, granted: @roles.flat_map(&:permissions).to_set).each do |mod, mod_permissions| %>
     <% module_name = mod.blank? ? Project.model_name.param_key : l_or_humanize(mod, prefix: "project_module_").tr(" ", "_") %>
     <% module_title = permission_header_for_project_module(mod) %>
     <% section_id = "#{module_name.parameterize}-section" %>
@@ -185,7 +185,7 @@ See COPYRIGHT and LICENSE files for more details.
                     </th>
                     <% @roles.each do |role| %>
                       <td>
-                        <% if setable_permissions(role).include?(permission) %>
+                        <% if setable_permissions(role).include?(permission) && show_role_permission?(permission, role.permissions) %>
                           <%=
                             render(Primer::BaseComponent.new(tag: :div, display: :flex, align_items: :center, mx: 1)) do
                               render(

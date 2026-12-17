@@ -30,6 +30,7 @@
 class AutomationsController < ApplicationController
   before_action :require_admin
 
+  redirect_admin_upsell :custom_actions, only: :index
   guard_enterprise_feature(:custom_actions, only: %i[new create edit update]) do
     redirect_to action: :index
   end

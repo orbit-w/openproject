@@ -37,6 +37,7 @@ module Homescreen
       @blocks = (homescreen[:blocks] || [])
         .select { |block| block[:if].nil? || block[:if].call }
         .filter_map { it[:name] }
+        .reject { |name| OpenProject::Configuration.ee_hide_sidebar_upsells? && %w[upsell new_features].include?(name.to_s) }
         .filter_map { "homescreen/blocks/#{it}".camelize.safe_constantize }
     end
 

@@ -30,6 +30,10 @@
 class Projects::Settings::BacklogSharingsController < Projects::SettingsController
   menu_item :settings_backlogs
 
+  redirect_hidden_upsell(:sprint_sharing, only: :show, if: -> { @project.not_sharing_sprints? }) do
+    project_settings_backlogs_path(@project)
+  end
+
   def show; end
 
   def update

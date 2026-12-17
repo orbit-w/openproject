@@ -47,6 +47,10 @@ class MeetingTemplatesController < ApplicationController
                    base.where(project_id: accessible_ids).or(base.where(sharing: :system)).order(:title)
                  end
 
+    if !OpenProject::Enterprise.show_feature_entry?(:meeting_templates) && @templates.empty?
+      return redirect_to(@project ? project_meetings_path(@project) : meetings_path)
+    end
+
     render "meeting_templates/index",
            locals: { menu_name: project_or_global_menu }
   end

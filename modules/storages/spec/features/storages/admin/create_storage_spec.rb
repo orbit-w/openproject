@@ -90,8 +90,8 @@ RSpec.describe "Admin Create a new file storage",
 
       aggregate_failures "General information" do
         within_test_selector("storage-general-info-form") do
-          expect(page).to have_enterprise_banner(:corporate)
-          expect(page).to have_css("option:disabled[value=oauth2_sso]") # expect SSO option to be disabled
+          expect(page).not_to have_enterprise_banner
+          expect(page).to have_no_css("option[value=oauth2_sso]", visible: :all)
 
           fill_in "Name", with: "My Nextcloud", fill_options: { clear: :backspace }
           click_on "Save and continue"
@@ -266,7 +266,7 @@ RSpec.describe "Admin Create a new file storage",
   end
 
   context "with OneDrive Storage and enterprise token missing", with_ee: false do
-    it "renders enterprise icon and redirects to upsell", :webmock do
+    it "renders enterprise icon and redirects to upsell", :webmock, with_config: { ee_hide_sidebar_upsells: false } do
       visit admin_settings_storages_path
 
       within(".SubHeader") do

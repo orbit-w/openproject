@@ -142,7 +142,7 @@ RSpec.describe "Backlogs project settings sprint sharing", :js do
 
   context "with share_sprint permission but no enterprise token" do
     context "without existing sharing setting in the project" do
-      it "shows an enterprise token teaser" do
+      it "shows an enterprise token teaser", with_config: { ee_hide_sidebar_upsells: false } do
         visit project_settings_backlog_sharing_path(project)
 
         expect(page).to have_text("Share sprints across projects to align teams")
@@ -173,8 +173,8 @@ RSpec.describe "Backlogs project settings sprint sharing", :js do
 
         click_button "Save"
 
-        # Now that the `Don't share` option is selected, the large enterprise banner is displayed.
-        expect(page).to have_text("Share sprints across projects to align teams")
+        expect(page).to have_current_path(project_settings_backlogs_path(project))
+        expect(page).to have_no_text("Share sprints across projects to align teams")
 
         expect(page).to have_no_field("Don't share")
         expect(page).to have_no_field("All projects")

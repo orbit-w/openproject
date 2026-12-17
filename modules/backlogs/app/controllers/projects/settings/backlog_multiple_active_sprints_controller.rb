@@ -33,6 +33,8 @@ class Projects::Settings::BacklogMultipleActiveSprintsController < Projects::Set
 
   menu_item :settings_backlogs
 
+  redirect_hidden_upsell(:multiple_active_sprints, only: :show) { project_settings_backlogs_path(@project) }
+
   def show; end
 
   def toggle_multiple_active_sprints

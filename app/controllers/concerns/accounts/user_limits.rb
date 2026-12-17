@@ -90,6 +90,10 @@ module Accounts::UserLimits
   end
 
   def user_limit_warning
+    if OpenProject::Configuration.ee_hide_sidebar_upsells?
+      return I18n.t("activerecord.errors.models.user.attributes.base.user_limit_reached")
+    end
+
     if current_user.admin?
       link_translate(
         :warning_user_limit_reached_admin_html,
@@ -112,6 +116,8 @@ module Accounts::UserLimits
   # A warning for when the user limit has technically not been reached yet
   # but if all invited users were to activate their accounts it would be reached.
   def imminent_user_limit_warning
+    return I18n.t(:warning_user_limit_reached) if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
     link_translate(
       :warning_imminent_user_limit_html,
       links: { upgrade_url: OpenProject::Enterprise.upgrade_url }

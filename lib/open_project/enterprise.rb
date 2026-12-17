@@ -30,6 +30,11 @@
 module OpenProject
   module Enterprise
     class << self
+      # Controls discoverability only. Permissions are always checked independently.
+      def show_feature_entry?(feature)
+        !OpenProject::Configuration.ee_hide_sidebar_upsells? || EnterpriseToken.allows_to?(feature)
+      end
+
       def upgrade_url
         "#{Setting.protocol}://#{Setting.host_name}#{upgrade_path}"
       end

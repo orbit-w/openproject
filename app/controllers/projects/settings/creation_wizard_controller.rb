@@ -35,6 +35,10 @@ class Projects::Settings::CreationWizardController < Projects::SettingsControlle
   before_action :check_enterprise_plan, only: :toggle
   before_action :check_activation_conditions, only: :toggle
 
+  redirect_hidden_upsell(:project_creation_wizard, only: :show, unless: -> { @project.project_creation_wizard_enabled }) do
+    project_settings_general_path(@project)
+  end
+
   def show; end
 
   def disable_dialog

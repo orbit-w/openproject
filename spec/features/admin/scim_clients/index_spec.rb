@@ -35,7 +35,7 @@ RSpec.describe "Listing SCIM clients", :js, :selenium, driver: :firefox_de do
   current_user { admin }
 
   context "when using an insufficient enterprise token" do
-    it "renders an enterprise banner and no table" do
+    it "renders an enterprise banner and no table", with_config: { ee_hide_sidebar_upsells: false } do
       visit admin_scim_clients_path
 
       expect(page).to be_axe_clean

@@ -42,6 +42,10 @@ module ::TeamPlanner
       redirect_to action: :index
     end
 
+    redirect_hidden_upsell(:team_planner_view, only: %i[index overview]) do
+      @project ? main_app.project_overview_path(@project) : main_app.projects_path
+    end
+
     menu_item :team_planner_view
 
     def index

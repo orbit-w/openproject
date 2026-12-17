@@ -42,7 +42,7 @@ RSpec.describe "Enterprise token", :js do
       enterprise_tokens_page.visit!
     end
 
-    it "shows a teaser page and has a button to add a token with a dialog" do
+    it "shows a teaser page and has a button to add a token with a dialog", with_config: { ee_hide_sidebar_upsells: false } do
       expect(page).to have_link("Start free trial")
 
       expect(page).to have_button("Add Enterprise token")

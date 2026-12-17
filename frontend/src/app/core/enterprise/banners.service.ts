@@ -34,6 +34,8 @@ export class BannersService {
   protected documentElement = inject<Document>(DOCUMENT);
   protected configuration = inject(ConfigurationService);
 
+  readonly hideUpsells = this.documentElement.body.classList.contains('ee-upsells-hidden');
+
   private readonly _bannersHidden:boolean = true;
 
   constructor() {
@@ -43,7 +45,7 @@ export class BannersService {
   }
 
   public showBannerFor(feature:string):boolean {
-    if (this._bannersHidden) {
+    if (this._bannersHidden || this.hideUpsells) {
       return false;
     }
 

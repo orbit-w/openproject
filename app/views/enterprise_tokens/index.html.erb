@@ -8,7 +8,7 @@
        t(:label_enterprise_edition)]
     )
 
-    if EnterpriseToken.all_tokens.any?
+    if EnterpriseToken.all_tokens.any? || OpenProject::Configuration.ee_hide_sidebar_upsells?
       button_title = t("admin.enterprise.create_dialog.title")
       header.with_action_button(
         tag: :a,
@@ -35,6 +35,6 @@
 
 <% if EnterpriseToken.all_tokens.any? %>
   <%= render Admin::EnterpriseTokens::TableComponent.new(rows: EnterpriseToken.all_tokens) %>
-<% else %>
+<% elsif !OpenProject::Configuration.ee_hide_sidebar_upsells? %>
   <%= render partial: "info" %>
 <% end %>

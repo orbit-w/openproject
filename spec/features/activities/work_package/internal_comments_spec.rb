@@ -207,7 +207,7 @@ RSpec.describe "Work package internal comments",
     end
   end
 
-  describe "inline banner", with_ee: [] do
+  describe "inline banner", with_config: { ee_hide_sidebar_upsells: false }, with_ee: [] do
     current_user { project_admin }
 
     before do

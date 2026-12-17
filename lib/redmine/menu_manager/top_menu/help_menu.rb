@@ -35,7 +35,8 @@ module Redmine::MenuManager::TopMenu::HelpMenu
                  OpenProject::Static::Links.cache_key,
                  I18n.locale,
                  OpenProject::Static::Links.help_link,
-                 EnterpriseToken.active?]
+                 EnterpriseToken.active?,
+                 OpenProject::Configuration.ee_hide_sidebar_upsells?]
     OpenProject::Cache.fetch(cache_key) do
       if OpenProject::Static::Links.help_link_overridden?
         render(Primer::Beta::IconButton.new(icon: item.icon,
@@ -101,7 +102,7 @@ module Redmine::MenuManager::TopMenu::HelpMenu
     menu.with_group do |menu_group|
       menu_group.with_heading(title: I18n.t("top_menu.help_and_support"))
 
-      unless EnterpriseToken.hide_banners? && EnterpriseToken.active?
+      unless OpenProject::Configuration.ee_hide_sidebar_upsells? || (EnterpriseToken.hide_banners? && EnterpriseToken.active?)
         menu_group.with_item(
           **link_options_for(:upsell,
                              url_params: {
@@ -112,19 +113,23 @@ module Redmine::MenuManager::TopMenu::HelpMenu
         )
       end
       menu_group.with_item(**link_options_for(:user_guides))
-      menu_group.with_item(href: OpenProject::Configuration.youtube_channel,
-                           label: t(:label_videos),
-                           content_arguments: {
-                             target: "_blank",
-                             rel: "noopener",
-                             data: { allow_external_link: true }
-                           },
-                           test_selector: "op-menu--item-action")
+      unless OpenProject::Configuration.ee_hide_sidebar_upsells?
+        menu_group.with_item(href: OpenProject::Configuration.youtube_channel,
+                             label: t(:label_videos),
+                             content_arguments: {
+                               target: "_blank",
+                               rel: "noopener",
+                               data: { allow_external_link: true }
+                             },
+                             test_selector: "op-menu--item-action")
+      end
       menu_group.with_item(**link_options_for(:shortcuts))
       menu_group.with_item(**link_options_for(:forums))
-      menu_group.with_item(**link_options_for(
-        EnterpriseToken.active? ? :enterprise_support : :enterprise_support_as_community
-      ))
+      if EnterpriseToken.active?
+        menu_group.with_item(**link_options_for(:enterprise_support))
+      elsif !OpenProject::Configuration.ee_hide_sidebar_upsells?
+        menu_group.with_item(**link_options_for(:enterprise_support_as_community))
+      end
     end
   end
 
@@ -138,14 +143,7 @@ module Redmine::MenuManager::TopMenu::HelpMenu
 
       menu_group.with_item(**link_options_for(:data_privacy))
       menu_group.with_item(**link_options_for(:digital_accessibility))
-      menu_group.with_item(**link_options_for(
-        :website,
-        url_params: {
-          utm_source: "unknown",
-          utm_medium: "op-instance",
-          utm_campaign: "website-help-menu"
-        }
-      ))
+      add_promotional_items(menu_group) unless OpenProject::Configuration.ee_hide_sidebar_upsells?
       menu_group.with_item(**link_options_for(
         :security_alerts,
         url_params: {
@@ -154,21 +152,24 @@ module Redmine::MenuManager::TopMenu::HelpMenu
           utm_campaign: "security-help-menu"
         }
       ))
-      menu_group.with_item(**link_options_for(
-        :newsletter,
-        url_params: {
-          utm_source: "unknown",
-          utm_medium: "op-instance",
-          utm_campaign: "newsletter-help-menu"
-        }
-      ))
-      menu_group.with_item(**link_options_for(:blog))
       menu_group.with_item(**link_options_for(:release_notes))
       menu_group.with_item(**link_options_for(:report_bug))
-      menu_group.with_item(**link_options_for(:roadmap))
-      menu_group.with_item(**link_options_for(:crowdin))
+      unless OpenProject::Configuration.ee_hide_sidebar_upsells?
+        menu_group.with_item(**link_options_for(:roadmap))
+        menu_group.with_item(**link_options_for(:crowdin))
+      end
       menu_group.with_item(**link_options_for(:api_docs))
     end
+  end
+
+  def add_promotional_items(menu_group)
+    %i[website newsletter].each do |key|
+      menu_group.with_item(**link_options_for(
+        key,
+        url_params: { utm_source: "unknown", utm_medium: "op-instance", utm_campaign: "#{key}-help-menu" }
+      ))
+    end
+    menu_group.with_item(**link_options_for(:blog))
   end
 
   def link_options_for(key, options = {})

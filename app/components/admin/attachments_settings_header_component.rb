@@ -45,7 +45,7 @@ module Admin
         }
       ]
 
-      if Setting.antivirus_scan_available?
+      if Setting.antivirus_scan_available? && OpenProject::Enterprise.show_feature_entry?(:virus_scanning)
         tabs << {
           name: "virus",
           path: admin_settings_virus_scanning_path,

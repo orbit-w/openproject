@@ -63,6 +63,8 @@ class NotificationsController < ApplicationController
   end
 
   def share_upsell
+    return redirect_to notifications_path if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
     render_notifications_layout
   end
 

@@ -57,7 +57,7 @@ RSpec.describe "Projects::Settings::WorkPackages page titles", type: :rails_requ
   end
 
   # The internal comments nav label carries an Enterprise upsell octicon.
-  it "keeps the upsell icon out of the title" do
+  it "keeps the upsell icon out of the title", with_config: { ee_hide_sidebar_upsells: false } do
     get project_settings_work_packages_internal_comments_path(project)
 
     expect(rendered_title).to eq("Internal Comments | Work packages | Project settings | My Project | OpenProject")

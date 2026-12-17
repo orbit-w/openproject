@@ -77,6 +77,8 @@ module Storages
       end
 
       def upsell
+        return redirect_to admin_settings_storages_path if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
         @provider_type = Storage.provider_types[params.fetch(:provider, "one_drive")]
       end
 
@@ -285,6 +287,8 @@ module Storages
 
       def require_ee_token
         if (@provider_type || @storage).disallowed_by_enterprise_token?
+          return redirect_to admin_settings_storages_path if OpenProject::Configuration.ee_hide_sidebar_upsells?
+
           redirect_to action: :upsell, provider: @provider_type.short_provider_name
         end
       end

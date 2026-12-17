@@ -29,7 +29,7 @@ See COPYRIGHT and LICENSE files for more details.
 <%=
   settings_primer_form_with(
     scope: :settings,
-    url: admin_settings_authentication_path(tab: params[:tab]),
+    url: tab[:path],
     method: :patch,
     data: { controller: "show-when-checked", show_when_checked_visibility_class: "d-none" }
   ) do |f|

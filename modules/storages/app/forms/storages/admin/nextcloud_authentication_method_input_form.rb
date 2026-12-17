@@ -41,6 +41,8 @@ module Storages::Admin
         ::Storages::NextcloudStorage::AUTHENTICATION_METHODS.each do |m|
           disabled = !EnterpriseToken.allows_to?(:nextcloud_sso) &&
                        m != ::Storages::NextcloudStorage::AUTHENTICATION_METHOD_TWO_WAY_OAUTH2
+          next if disabled && OpenProject::Configuration.ee_hide_sidebar_upsells? && model.authentication_method != m
+
           list.option label: I18n.t("activerecord.attributes.storages/nextcloud_storage.authentication_methods.#{m}"),
                       value: m,
                       disabled:

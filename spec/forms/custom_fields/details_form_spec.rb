@@ -135,7 +135,7 @@ RSpec.describe CustomFields::DetailsForm, type: :forms do
 
   format_cases.each do |custom_field_class, formats|
     formats.each do |format|
-      context "with a #{custom_field_class.name} in #{format} format" do
+      context "with a #{custom_field_class.name} in #{format} format", with_ee: [:project_specific_list_values] do
         let(:model_class) { custom_field_class }
         let(:field_format) { format }
 
@@ -167,8 +167,12 @@ RSpec.describe CustomFields::DetailsForm, type: :forms do
     end
 
     context "when the enterprise plan does not include project-specific values" do
-      it "keeps the selection usable and offers the upsell" do
+      it "keeps the selection usable without advertising an upgrade" do
         expect(page).to have_field(I18n.t("custom_fields.project_specific_values.allow.label"), disabled: false)
+        expect(page).to have_no_text(I18n.t("ee.upsell.project_specific_list_values.description"))
+      end
+
+      it "can still show the promotion when requested", with_config: { ee_hide_sidebar_upsells: false } do
         expect(page).to have_text(I18n.t("ee.upsell.project_specific_list_values.description"))
       end
     end
@@ -198,7 +202,12 @@ RSpec.describe CustomFields::DetailsForm, type: :forms do
     end
 
     context "when the enterprise plan does not include project-specific values" do
-      it "does not offer to choose the values for each project and offers the upsell" do
+      it "omits the disabled controls and banner by default" do
+        expect(page).to have_no_css("[name='custom_field[project_specific_value_restriction]']", visible: :all)
+        expect(page).to have_no_css(".op-enterprise-banner")
+      end
+
+      it "shows disabled options with the upsell", with_config: { ee_hide_sidebar_upsells: false } do
         expect(page).to have_field(I18n.t("custom_fields.project_specific_values.allow.label"), disabled: true)
         expect(page).to have_field(I18n.t("custom_fields.project_specific_values.block.label"), disabled: true)
         expect(page).to have_text(I18n.t("ee.upsell.project_specific_list_values.description"))

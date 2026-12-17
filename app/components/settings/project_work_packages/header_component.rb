@@ -50,7 +50,7 @@ module Settings
       end
 
       def show_internal_comments?
-        User.current.allowed_in_project?(:edit_project, @project)
+        User.current.allowed_in_project?(:edit_project, @project) && OpenProject::Enterprise.show_feature_entry?(:internal_comments)
       end
 
       def show_custom_fields?

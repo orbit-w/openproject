@@ -81,7 +81,13 @@ RSpec.describe "Admin text actions", :skip_csrf,
     end
 
     context "without an enterprise token", with_ee: false do
-      it "renders the enterprise banner instead of the list" do
+      it "redirects a bookmark to administration" do
+        get admin_text_actions_path
+
+        expect(response).to redirect_to(admin_index_path)
+      end
+
+      it "renders the enterprise banner instead of the list", with_config: { ee_hide_sidebar_upsells: false } do
         get admin_text_actions_path
 
         expect(response).to have_http_status(:ok)

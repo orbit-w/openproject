@@ -42,6 +42,10 @@ module ::ResourceManagement
     before_action -> { find_resource_planner(:id) }, only: %i[show edit update destroy toggle_public]
     before_action :build_resource_planner, only: %i[new]
 
+    redirect_hidden_upsell(:resource_management, only: :index) do
+      @project ? main_app.project_overview_path(@project) : main_app.projects_path
+    end
+
     def index
       @resource_planners = paginate_within_bounds(index_scope.includes(children: :query).order(:name))
 

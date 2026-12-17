@@ -111,8 +111,8 @@ RSpec.describe "Admin Edit File storage",
         # Update a storage - happy path
         find_test_selector("storage-edit-host-button").click
         within_test_selector("storage-general-info-form") do
-          expect(page).to have_enterprise_banner(:corporate)
-          expect(page).to have_css("option:disabled[value=oauth2_sso]") # expect SSO option to be disabled
+          expect(page).not_to have_enterprise_banner
+          expect(page).to have_no_css("option[value=oauth2_sso]", visible: :all)
 
           fill_in "Name", with: "My Nextcloud"
           click_on "Save and continue"
@@ -294,7 +294,7 @@ RSpec.describe "Admin Edit File storage",
         find_test_selector("storage-edit-host-button").click
         within_test_selector("storage-general-info-form") do
           # We use a previously configured SSO storage, even though our current token does not support it
-          expect(page).to have_enterprise_banner(:corporate)
+          expect(page).not_to have_enterprise_banner
         end
       end
 

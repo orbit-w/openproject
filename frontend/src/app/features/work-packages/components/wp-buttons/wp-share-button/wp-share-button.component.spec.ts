@@ -40,7 +40,7 @@ import { WorkPackageShareButtonComponent } from './wp-share-button.component';
 describe('WorkPackageShareButtonComponent', () => {
   let fixture:ComponentFixture<WorkPackageShareButtonComponent>;
 
-  async function render(total:number) {
+  async function render(total:number, allowed = true, hideUpsells = true) {
     await TestBed
       .configureTestingModule({
         imports: [OpTooltipDirective],
@@ -49,7 +49,7 @@ describe('WorkPackageShareButtonComponent', () => {
         providers: [
           { provide: I18nService, useValue: { t: () => 'Share' } },
           { provide: OpModalService, useValue: {} },
-          { provide: BannersService, useValue: { allowsTo: () => true } },
+          { provide: BannersService, useValue: { allowsTo: () => allowed, hideUpsells } },
           { provide: ActionsService, useValue: { ofType: () => EMPTY } },
           {
             provide: ApiV3Service,
@@ -64,6 +64,26 @@ describe('WorkPackageShareButtonComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
   }
+
+  it('hides unavailable sharing when there are no shares', async () => {
+    await render(0, false);
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps existing shares accessible without a promotion', async () => {
+    await render(3, false);
+
+    expect(screen.getByRole('button', { name: 'Share 3' })).toBeInTheDocument();
+    expect(fixture.nativeElement.querySelector('[op-enterprise-addons-icon]')).toBeNull();
+  });
+
+  it('shows the upgrade entry when promotions are enabled', async () => {
+    await render(0, false, false);
+
+    expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    expect(fixture.nativeElement.querySelector('[op-enterprise-addons-icon]')).not.toBeNull();
+  });
 
   it('names the button with the share count when shared', async () => {
     await render(3);

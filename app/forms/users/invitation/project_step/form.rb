@@ -69,6 +69,8 @@ module Users::Invitation::ProjectStep
           caption: I18n.t("users.invite_user_modal.type.group.description")
         )
 
+        next unless OpenProject::Enterprise.show_feature_entry?(:placeholder_users)
+
         radio_group.radio_button(
           value: "PlaceholderUser",
           disabled: !EnterpriseToken.allows_to?(:placeholder_users),
@@ -78,7 +80,7 @@ module Users::Invitation::ProjectStep
         )
       end
 
-      unless EnterpriseToken.allows_to?(:placeholder_users)
+      unless OpenProject::Configuration.ee_hide_sidebar_upsells? || EnterpriseToken.allows_to?(:placeholder_users)
         f.html_content do
           render(EnterpriseEdition::BannerComponent.new(:placeholder_users,
                                                         dismissable: true,

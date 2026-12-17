@@ -403,7 +403,7 @@ module Redmine::MenuManager::MenuHelper
   end
 
   def sidebar_upsell?(menu, node)
-    %i[global_menu project_menu].include?(menu) && node.enterprise_feature_missing?
+    %i[global_menu project_menu admin_menu].include?(menu) && node.enterprise_feature_missing?
   end
 
   def node_engine(node)

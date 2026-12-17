@@ -199,7 +199,7 @@ module CustomFields
         )
       end
 
-      if model.project_specific_values_supported?
+      if show_project_specific_values?
         details_form.radio_button_group(
           name: :project_specific_value_restriction,
           label: label(:project_specific_value_restriction)
@@ -354,6 +354,12 @@ module CustomFields
 
     def show_is_filter_field?
       model.is_a?(WorkPackageCustomField)
+    end
+
+    def show_project_specific_values?
+      return false unless model.project_specific_values_supported?
+
+      model.project_specific_value_restriction.present? || OpenProject::Enterprise.show_feature_entry?(:project_specific_list_values)
     end
 
     def project_specific_values_enterprise?

@@ -74,8 +74,10 @@ module Projects
 
     def allowed_new_workspace_types
       @allowed_new_workspace_types ||= [].tap do |types|
-        types << "portfolio" if @current_user.allowed_globally?(:add_portfolios)
-        types << "program" if @current_user.allowed_globally?(:add_programs)
+        if OpenProject::Enterprise.show_feature_entry?(:portfolio_management)
+          types << "portfolio" if @current_user.allowed_globally?(:add_portfolios)
+          types << "program" if @current_user.allowed_globally?(:add_programs)
+        end
         types << "project" if @current_user.allowed_globally?(:add_project)
       end
     end

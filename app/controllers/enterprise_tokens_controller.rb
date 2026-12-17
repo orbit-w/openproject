@@ -105,13 +105,15 @@ class EnterpriseTokensController < ApplicationController
   end
 
   def check_user_limit
-    if OpenProject::Enterprise.user_limit_reached?
-      flash.now[:warning] = I18n.t(
-        "warning_user_limit_reached_instructions",
-        current: OpenProject::Enterprise.active_user_count,
-        max: OpenProject::Enterprise.user_limit
-      )
-    end
+    return unless OpenProject::Enterprise.user_limit_reached?
+
+    flash.now[:warning] = if OpenProject::Configuration.ee_hide_sidebar_upsells?
+                            I18n.t("activerecord.errors.models.user.attributes.base.user_limit_reached")
+                          else
+                            I18n.t("warning_user_limit_reached_instructions",
+                                   current: OpenProject::Enterprise.active_user_count,
+                                   max: OpenProject::Enterprise.user_limit)
+                          end
   end
 
   def check_trial_status

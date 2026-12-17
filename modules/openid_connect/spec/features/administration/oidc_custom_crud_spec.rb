@@ -187,7 +187,7 @@ RSpec.describe "OIDC administration CRUD",
   end
 
   context "without EE" do
-    it "renders the upsell page" do
+    it "renders the upsell page", with_config: { ee_hide_sidebar_upsells: false } do
       visit "/admin/openid_connect/providers"
       expect(page).to have_enterprise_banner(:professional)
     end

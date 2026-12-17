@@ -26,7 +26,8 @@
 //++
 
 import { lastValueFrom } from 'rxjs';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { BannersService } from 'core-app/core/enterprise/banners.service';
 import { take } from 'rxjs/operators';
 import { HalResourceNotificationService } from 'core-app/features/hal/services/hal-resource-notification.service';
 import { WorkPackageNotificationService } from 'core-app/features/work-packages/services/notifications/work-package-notification.service';
@@ -64,6 +65,8 @@ import { BreadcrumbItem } from 'core-app/shared/components/breadcrumbs/op-breadc
   standalone: false,
 })
 export class WorkPackageViewPageComponent extends PartitionedQuerySpacePageComponent implements OnInit {
+  private readonly banners = inject(BannersService);
+
   toolbarButtonComponents:ToolbarButtonComponentDefinition[] = [
     {
       component: WorkPackageCreateButtonComponent,
@@ -74,6 +77,7 @@ export class WorkPackageViewPageComponent extends PartitionedQuerySpacePageCompo
     },
     {
       component: OpBaselineModalComponent,
+      show: () => !this.banners.hideUpsells || this.banners.allowsTo('baseline_comparison'),
       containerClasses: 'hidden-for-tablet',
     },
     {

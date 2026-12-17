@@ -107,9 +107,9 @@ RSpec.describe "GET work packages export_dialog", type: :rails_request do
   end
 
   context "when opened in the Gantt module" do
+    let(:dialog) { Capybara.string(response.body[%r{<template>(.*)</template>}m, 1].to_s) }
     let(:checked_pdf_export_type) do
-      Capybara.string(response.body[%r{<template>(.*)</template>}m, 1].to_s)
-              .find("input[name='pdf_export_type'][checked]", visible: :all)[:value]
+      dialog.find("input[name='pdf_export_type'][checked]", visible: :all)[:value]
     end
 
     before do
@@ -121,8 +121,10 @@ RSpec.describe "GET work packages export_dialog", type: :rails_request do
       expect(checked_pdf_export_type).to eq("gantt")
     end
 
-    it "preselects the table without the enterprise feature", with_ee: [] do
+    it "offers only table and report without the enterprise feature", with_ee: [] do
       expect(checked_pdf_export_type).to eq("table")
+      inputs = dialog.all("input[name='pdf_export_type']", visible: :all)
+      expect(inputs.map(&:value)).to contain_exactly("table", "report")
     end
   end
 

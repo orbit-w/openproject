@@ -109,7 +109,14 @@ RSpec.describe WorkPackageTypes::DefaultsComponent, type: :component do
   end
 
   context "when enterprise edition is not activated", with_ee: %i[] do
-    it "shows the inline enterprise banner above the form" do
+    it "omits the subject generator and its Stimulus controller" do
+      render_component
+
+      expect(page).to have_no_css("input[value=generated], [data-controller~='admin--subject-configuration']", visible: :all)
+      expect(page).to have_no_test_selector("op-enterprise-banner")
+    end
+
+    it "shows the inline enterprise banner above the form", with_config: { ee_hide_sidebar_upsells: false } do
       render_component
 
       expect(page).to have_enterprise_banner(:professional)
@@ -126,7 +133,7 @@ RSpec.describe WorkPackageTypes::DefaultsComponent, type: :component do
     context "and when the subject is already automatically generated" do
       let(:variant) { create(:type, patterns: { subject: { blueprint: "Hello world", enabled: true } }).default_variant }
 
-      it "shows the inline enterprise banner" do
+      it "shows the inline enterprise banner", with_config: { ee_hide_sidebar_upsells: false } do
         render_component
 
         expect(page).to have_enterprise_banner(:professional)

@@ -37,6 +37,7 @@ module Admin
 
     before_action :require_admin
     before_action :require_ai_text_actions_feature
+    redirect_admin_upsell ENTERPRISE_FEATURE, only: :index
 
     guard_enterprise_feature(ENTERPRISE_FEATURE, except: :index) do
       redirect_to action: :index

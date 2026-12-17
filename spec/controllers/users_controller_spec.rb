@@ -89,7 +89,7 @@ RSpec.describe UsersController do
         end
 
         it "shows a user limit error" do
-          expect(flash[:error]).to match /Adding additional users will exceed the current limit/i
+          expect(flash[:error]).to eq(I18n.t("activerecord.errors.models.user.attributes.base.user_limit_reached"))
         end
 
         it "redirects back to the user index" do
@@ -105,7 +105,7 @@ RSpec.describe UsersController do
         end
 
         it "shows a user limit warning" do
-          expect(flash[:warning]).to match /Adding additional users will exceed the current limit/i
+          expect(flash[:warning]).to eq(I18n.t("activerecord.errors.models.user.attributes.base.user_limit_reached"))
         end
 
         it "shows the new user page" do
@@ -736,9 +736,9 @@ RSpec.describe UsersController do
       context "with user limit reached" do
         let(:user_limit_reached) { true }
 
-        it "shows the user limit reached error and recommends to upgrade" do
+        it "shows the user limit reached error without an upgrade link" do
           subject
-          expect(flash[:error]).to match(/Adding additional users will exceed the current limit./i)
+          expect(flash[:error]).to eq(I18n.t("activerecord.errors.models.user.attributes.base.user_limit_reached"))
         end
 
         it "does not activate the user" do

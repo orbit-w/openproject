@@ -168,7 +168,7 @@ module OpenProject::Wikis
 
       menu :admin_menu,
            :wiki_providers,
-           { controller: "/wikis/admin/wiki_providers", action: :index },
+           ->(_) { OpenProject::Wikis.admin_landing_path },
            if: ->(_) { User.current.admin? },
            caption: :"menus.admin.wikis",
            icon: :book
@@ -177,7 +177,7 @@ module OpenProject::Wikis
            :external_wiki_providers,
            { controller: "/wikis/admin/wiki_providers", action: :index },
            parent: :wiki_providers,
-           if: ->(_) { User.current.admin? },
+           if: ->(_) { User.current.admin? && OpenProject::Wikis.external_providers_visible? },
            caption: :"menus.admin.external_wiki_providers"
 
       menu :admin_menu,

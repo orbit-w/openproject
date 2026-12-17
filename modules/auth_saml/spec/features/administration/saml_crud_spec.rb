@@ -221,7 +221,7 @@ RSpec.describe "SAML administration CRUD",
   end
 
   context "without EE" do
-    it "renders the upsell page" do
+    it "renders the upsell page", with_config: { ee_hide_sidebar_upsells: false } do
       visit "/admin/saml/providers"
       expect(page).to have_enterprise_banner(:professional)
     end

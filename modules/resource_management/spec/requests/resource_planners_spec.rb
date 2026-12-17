@@ -41,7 +41,13 @@ RSpec.describe "ResourcePlanners requests",
   before { login_as user }
 
   describe "without the resource_management enterprise feature", with_ee: false do
-    it "renders the index with an upsell banner instead of the planners" do
+    it "returns to the project when the index would only advertise the feature" do
+      get project_resource_planners_path(project)
+
+      expect(response).to redirect_to(project_overview_path(project))
+    end
+
+    it "renders the index with an upsell banner instead of the planners", with_config: { ee_hide_sidebar_upsells: false } do
       get project_resource_planners_path(project)
 
       expect(response).to have_http_status(:ok)

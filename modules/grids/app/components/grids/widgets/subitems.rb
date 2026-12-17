@@ -61,7 +61,7 @@ module Grids
       end
 
       def can_create_sub_programs?
-        project.portfolio? && can_create_sub_projects?
+        project.portfolio? && can_create_sub_projects? && OpenProject::Enterprise.show_feature_entry?(:portfolio_management)
       end
 
       def can_create_sub_projects?

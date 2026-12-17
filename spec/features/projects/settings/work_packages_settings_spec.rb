@@ -76,7 +76,12 @@ RSpec.describe "Projects", "work packages settings menu", :js do
 
       current_user { create(:user, member_with_permissions: { project => permissions }) }
 
-      it "shows the enterprise banner" do
+      it "omits the settings entry when no tabs are available" do
+        general_settings_page.visit!
+        expect(page).to have_no_css("[data-name='settings_work_packages']", visible: :all)
+      end
+
+      it "shows the enterprise banner", with_config: { ee_hide_sidebar_upsells: false } do
         work_packages_settings_page.visit!
         expect(page).to have_enterprise_banner(:professional)
       end

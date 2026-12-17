@@ -29,7 +29,7 @@
 
 require "spec_helper"
 
-RSpec.describe "What's new menu", :js do
+RSpec.describe "What's new menu", :js, with_config: { ee_hide_sidebar_upsells: false } do
   let(:user) { create(:user) }
   let(:release) { WhatsNew::Release.new(major: 18, minor: 0) }
   let(:items) do

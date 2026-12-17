@@ -33,6 +33,19 @@ module Accounts::EnterpriseGuard
   extend ActiveSupport::Concern
 
   class_methods do
+    # Send old bookmarks to a useful page when only a promotion would remain.
+    def redirect_hidden_upsell(feature, **, &)
+      before_action(**) do
+        if request.format.html? && !OpenProject::Enterprise.show_feature_entry?(feature)
+          redirect_to instance_exec(&)
+        end
+      end
+    end
+
+    def redirect_admin_upsell(feature, only:)
+      redirect_hidden_upsell(feature, only:) { main_app.admin_index_path }
+    end
+
     ##
     # Adds a before_action check to test enterprise status of the feature
     # @param feature_key [String] the name of the enterprise feature to check

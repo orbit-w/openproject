@@ -214,7 +214,7 @@ RSpec.describe "Edit project custom field calculated value", :js, with_ee: %i[ca
     end
   end
 
-  context "without calculated_value enterprise feature", with_ee: [] do
+  context "without calculated_value enterprise feature", with_config: { ee_hide_sidebar_upsells: false }, with_ee: [] do
     before do
       login_as(admin)
       visit edit_admin_settings_project_custom_field_path(custom_field)

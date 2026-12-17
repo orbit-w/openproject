@@ -41,6 +41,16 @@ RSpec.describe Admin::Settings::NewProjectSettingsController do
     render_views
 
     describe "default project modules" do
+      it "preserves selected paid modules without offering them for selection" do
+        Setting.default_projects_modules = %w[wiki team_planner_view]
+        get :show
+
+        expect(response.body).to have_no_css("#default_projects_internal_comments")
+        expect(response.body).to have_no_css("input[type=checkbox][value=team_planner_view]")
+        selector = "input[type=hidden][name='settings[default_projects_modules][]'][value=team_planner_view]"
+        expect(response.body).to have_css(selector, visible: :all)
+      end
+
       it "contains a check box for the activity module on the settings tab" do
         get "show", params: { tab: "settings" }
 

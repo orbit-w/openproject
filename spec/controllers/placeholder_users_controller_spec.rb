@@ -63,7 +63,13 @@ RSpec.describe PlaceholderUsersController do
     end
 
     describe "GET index" do
-      it "renders the index template" do
+      it "redirects the unlicensed landing page" do
+        get :index
+
+        expect(response).to redirect_to(admin_index_path)
+      end
+
+      it "renders the index template", with_ee: [:placeholder_users] do
         get :index
 
         expect(response).to be_successful

@@ -35,6 +35,7 @@ module Wikis
     has_many :health_reports, as: :subject, dependent: :delete_all
 
     scope :enabled, -> { where(enabled: true) }
+    scope :external, -> { where.not(type: InternalProvider.sti_name) }
     scope :visible, ->(_user = User.current) { all }
 
     validates :name, presence: true, uniqueness: true, length: { maximum: 255 }

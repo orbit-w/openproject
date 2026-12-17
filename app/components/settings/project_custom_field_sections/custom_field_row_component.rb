@@ -50,6 +50,8 @@ module Settings
       end
 
       def edit_action_item(menu)
+        return if OpenProject::Configuration.ee_hide_sidebar_upsells? && show_enterprise_icon_for_edit_action?
+
         menu.with_item(label: t("label_edit"),
                        href: edit_admin_settings_project_custom_field_path(@project_custom_field),
                        data: { turbo: "false", test_selector: "project-custom-field-edit" }) do |item|

@@ -31,5 +31,15 @@ require "open_project/wikis/engine"
 
 module OpenProject
   module Wikis
+    def self.external_providers_visible?
+      !OpenProject::Configuration.ee_hide_sidebar_upsells? ||
+        EnterpriseToken.allows_to?(:xwiki_integration) ||
+        ::Wikis::Provider.visible.external.exists?
+    end
+
+    def self.admin_landing_path
+      routes = Rails.application.routes.url_helpers
+      external_providers_visible? ? routes.admin_settings_wiki_providers_path : routes.admin_settings_internal_wiki_provider_path
+    end
   end
 end

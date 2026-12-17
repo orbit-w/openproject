@@ -32,11 +32,14 @@ See COPYRIGHT and LICENSE files for more details.
   <%= render(Primer::OpenProject::PageHeader.new) do |header| %>
     <% header.with_title { t("menus.admin.internal_wiki_provider") } %>
     <% header.with_description { t(".description") } %>
-    <% header.with_breadcrumbs([
-      { href: admin_index_path, text: t(:label_administration) },
-      { href: admin_settings_wiki_providers_path, text: t("menus.admin.wikis") },
-      t("menus.admin.internal_wiki_provider")
-    ]) %>
+    <% landing_path = OpenProject::Wikis.admin_landing_path %>
+    <% header.with_breadcrumbs(
+         [
+           { href: admin_index_path, text: t(:label_administration) },
+           { href: landing_path, text: t("menus.admin.wikis"), skip_for_mobile: current_page?(landing_path) },
+           t("menus.admin.internal_wiki_provider")
+         ]
+       ) %>
   <% end %>
 <% end %>
 

@@ -34,5 +34,13 @@ RSpec.describe Admin::Settings::ExternalLinksSettingsController do
 
   current_user { user }
 
-  include_examples "GET #show requires admin permission and renders template", path: "external_links_settings"
+  context "when licensed", with_ee: [:capture_external_links] do
+    include_examples "GET #show requires admin permission and renders template", path: "external_links_settings"
+  end
+
+  it "redirects the unlicensed landing page" do
+    get :show
+
+    expect(response).to redirect_to(admin_index_path)
+  end
 end
